@@ -53,7 +53,7 @@ Ist [BC250 Control Center](https://github.com/movacx/bc250-control-center) insta
 - **CPU** — Übertaktung über den Detektor des Control Centers, manuelle Skala und Startdienst
 - **Lüfter** — manuelle Drehzahl pro Kanal oder zurück auf automatisch
 
-Der Toolkit speichert hier nichts selbst: Er steuert denselben geschützten Helper wie das Control Center, Änderungen am Desktop erscheinen also im Spielmodus und umgekehrt. Auch der CU-Tab läuft darüber. Ohne Control Center funktioniert der Rest des Plugins wie bisher; unter Bazzite bietet der Tab eine Schaltfläche **BC250 Control Center installieren** (offizielles RPM v1.19.0, SHA-256 geprüft, `rpm-ostree install`, dann Neustart), sonst verlinkt er die Projektseite. Die Schaltfläche verschwindet, sobald das Control Center erkannt wird.
+Der Toolkit speichert hier nichts selbst: Er steuert denselben geschützten Helper wie das Control Center, Änderungen am Desktop erscheinen also im Spielmodus und umgekehrt. Auch der CU-Tab läuft darüber. Ohne Control Center funktioniert der Rest des Plugins wie bisher; unter Bazzite bietet der Tab eine Schaltfläche **BC250 Control Center installieren** (offizielles RPM v1.23.1, SHA-256 geprüft, `rpm-ostree install`, dann Neustart), sonst verlinkt er die Projektseite. Die Schaltfläche verschwindet, sobald das Control Center erkannt wird.
 
 ### System-Tab
 - CPU/GPU-Temperaturen in Echtzeit, Lüfterdrehzahl und GPU/CPU-Takt

@@ -53,7 +53,7 @@ Gdy [BC250 Control Center](https://github.com/movacx/bc250-control-center) jest 
 - **CPU** — podkręcanie przez detektor Control Center, skala ręczna i usługa startowa
 - **Wentylatory** — ręczna prędkość dla kanału lub powrót do automatu
 
-Toolkit nie przechowuje tu własnych ustawień: steruje tym samym chronionym helperem co Control Center, więc zmiany z pulpitu widać w trybie gry i odwrotnie. Zakładka CU też przez niego przechodzi. Bez Control Center reszta wtyczki działa jak dotąd; na Bazzite zakładka oferuje przycisk **Zainstaluj BC250 Control Center** (oficjalny RPM v1.19.0, sprawdzone SHA-256, `rpm-ostree install`, potem restart), gdzie indziej odsyła do strony projektu. Przycisk znika, gdy Control Center zostanie wykryty.
+Toolkit nie przechowuje tu własnych ustawień: steruje tym samym chronionym helperem co Control Center, więc zmiany z pulpitu widać w trybie gry i odwrotnie. Zakładka CU też przez niego przechodzi. Bez Control Center reszta wtyczki działa jak dotąd; na Bazzite zakładka oferuje przycisk **Zainstaluj BC250 Control Center** (oficjalny RPM v1.23.1, sprawdzone SHA-256, `rpm-ostree install`, potem restart), gdzie indziej odsyła do strony projektu. Przycisk znika, gdy Control Center zostanie wykryty.
 
 ### Zakładka System
 - Temperatury CPU/GPU w czasie rzeczywistym, prędkość wentylatora i zegary GPU/CPU

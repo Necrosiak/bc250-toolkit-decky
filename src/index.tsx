@@ -1317,6 +1317,47 @@ function CuCell({ sub, on, pending, disabled, onClick }: any) {
   );
 }
 
+// Pose ou mise à jour du RPM figé du Control Center : même suivi dans les deux cas.
+function CcInstall({ inst, installed, refresh }: { inst: any; installed?: string; refresh: () => void }) {
+  const small = { fontSize: "12px", color: MUTED, lineHeight: "1.4", margin: "4px 0 8px" };
+  const v = inst.version ?? "";
+  if (inst.phase === "staged") {
+    return (
+      <>
+        <PanelSectionRow><Note color="#23a55a">✓ {t(installed ? "cc_update_staged" : "cc_install_staged")}</Note></PanelSectionRow>
+        <PanelSectionRow>
+          <ActionCard color="#23a55a" active onClick={() => (window as any).SteamClient?.System?.RestartPC?.()}>
+            <IcRefresh /> {t("cc_reboot")}
+          </ActionCard>
+        </PanelSectionRow>
+      </>
+    );
+  }
+  if (!inst.supported) return <PanelSectionRow><div style={small}>{t("cc_missing_desc")}</div></PanelSectionRow>;
+  return (
+    <>
+      <PanelSectionRow>
+        <div style={small}>{installed ? t("cc_update_desc", { old: installed, v }) : t("cc_install_desc", { v })}</div>
+      </PanelSectionRow>
+      {inst.phase === "failed" && (
+        <PanelSectionRow><Note color="#f44336">✗ {t("cc_install_failed", { error: inst.error ?? "?" })}</Note></PanelSectionRow>
+      )}
+      <PanelSectionRow>
+        <ActionCard
+          active={inst.phase !== "running"}
+          onClick={() => {
+            if (inst.phase === "running") return;
+            call<[], CcResult>("cc_install").then(refresh).catch(() => refresh());
+          }}>
+          {inst.phase === "running"
+            ? <><SteamSpinner /> {t("cc_installing")}</>
+            : <><IcDownload /> {t(installed ? "cc_update_btn" : "cc_install_btn")}</>}
+        </ActionCard>
+      </PanelSectionRow>
+    </>
+  );
+}
+
 function TuningTab() {
   const [st, setSt] = useState<CcResult | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -1390,40 +1431,10 @@ function TuningTab() {
   if (!st) return <SteamSpinner />;
 
   if (st.available === false) {
-    const inst = st.install ?? {};
-    const small = { fontSize: "12px", color: MUTED, lineHeight: "1.4", margin: "4px 0 8px" };
     return (
       <PanelSection title={t("cc_title")} icon={<IcSliders />}>
         <PanelSectionRow><Note>{t("cc_missing")}</Note></PanelSectionRow>
-        {inst.phase === "staged" ? (
-          <>
-            <PanelSectionRow><Note color="#23a55a">✓ {t("cc_install_staged")}</Note></PanelSectionRow>
-            <PanelSectionRow>
-              <ActionCard color="#23a55a" active onClick={() => (window as any).SteamClient?.System?.RestartPC?.()}>
-                <IcRefresh /> {t("cc_reboot")}
-              </ActionCard>
-            </PanelSectionRow>
-          </>
-        ) : inst.supported ? (
-          <>
-            <PanelSectionRow><div style={small}>{t("cc_install_desc", { v: inst.version ?? "" })}</div></PanelSectionRow>
-            {inst.phase === "failed" && (
-              <PanelSectionRow><Note color="#f44336">✗ {t("cc_install_failed", { error: inst.error ?? "?" })}</Note></PanelSectionRow>
-            )}
-            <PanelSectionRow>
-              <ActionCard
-                active={inst.phase !== "running"}
-                onClick={() => {
-                  if (inst.phase === "running") return;
-                  call<[], CcResult>("cc_install").then(refresh).catch(() => refresh());
-                }}>
-                {inst.phase === "running" ? <><SteamSpinner /> {t("cc_installing")}</> : <><IcDownload /> {t("cc_install_btn")}</>}
-              </ActionCard>
-            </PanelSectionRow>
-          </>
-        ) : (
-          <PanelSectionRow><div style={small}>{t("cc_missing_desc")}</div></PanelSectionRow>
-        )}
+        <CcInstall inst={st.install ?? {}} refresh={refresh} />
         <PanelSectionRow>
           <ActionCard onClick={() => openUrl(CC_URL)}><IcGithub /> {t("cc_open_project")}</ActionCard>
         </PanelSectionRow>
@@ -1435,6 +1446,7 @@ function TuningTab() {
     return (
       <PanelSection title={t("cc_title")} icon={<IcSliders />}>
         <PanelSectionRow><Note color="#f44336">✗ {ccError(st)}</Note></PanelSectionRow>
+        {st.installed_version && st.install && <CcInstall inst={st.install} installed={st.installed_version} refresh={refresh} />}
         <PanelSectionRow><ActionCard onClick={refresh}><IcRefresh /> {t("cc_retry")}</ActionCard></PanelSectionRow>
       </PanelSection>
     );
@@ -1463,6 +1475,9 @@ function TuningTab() {
   const manualReady = !!(detected?.ready && detected?.same_boot && (st.cpu_manual_scale_ready ?? detected?.manual_scale_ready));
   const manualFreqOk = manualReady && detected?.frequency === cpuFreq;
   const cpuLimit = st.cpu_tuning_temperature ?? 90;
+  // Plancher donné par le helper (3100 MHz depuis la 1.23) : un profil enregistré
+  // plus bas que le curseur serait sinon remonté sans qu'on l'ait demandé.
+  const cpuMinFreq = st.contract?.cpu?.frequency_range?.[0] ?? 3500;
 
   // Ventilos
   const fans: any[] = (st.fan_channel_options ?? []).filter((o: any) => o.available);
@@ -1506,6 +1521,7 @@ function TuningTab() {
     <>
       <PanelSection title={t("cc_title")} icon={<IcSliders />}>
         <PanelSectionRow><Note color="#4caf50">{t("cc_synced")}</Note></PanelSectionRow>
+        {st.installed_version && st.install && <CcInstall inst={st.install} installed={st.installed_version} refresh={refresh} />}
         {msg && (
           <PanelSectionRow>
             <div style={{ fontSize: "11px", lineHeight: "1.4", margin: "4px 0", color: msg.startsWith("✓") ? "#4caf50" : "#f44336" }}>{msg}</div>
@@ -1641,7 +1657,7 @@ function TuningTab() {
           </PanelSectionRow>
         )}
         <PanelSectionRow>
-          <SliderField label={`${t("cc_cpu_freq")} ${cpuFreq} MHz`} value={cpuFreq} min={3500} max={4200} step={50}
+          <SliderField label={`${t("cc_cpu_freq")} ${cpuFreq} MHz`} value={cpuFreq} min={cpuMinFreq} max={4200} step={50}
             disabled={locked || !cpuReady} onChange={(v: number) => setCpuFreq(v)} />
         </PanelSectionRow>
         {!cpuManual && (

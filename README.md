@@ -128,9 +128,11 @@ The Toolkit keeps no settings of its own here: it drives the same protected
 helper as the Control Center, so a change made on the desktop shows up in Game
 Mode and the other way round. The CU tab goes through it too. Without the
 Control Center, the rest of the plugin works as before; on Bazzite the tab
-offers an **Install BC250 Control Center** button (official v1.19.0 RPM,
+offers an **Install BC250 Control Center** button (official v1.23.1 RPM,
 SHA-256 checked, `rpm-ostree install`, then reboot), and elsewhere it links to
 the project page. The button disappears once the Control Center is detected.
+An older Control Center gets an **Update** button instead. Versions 1.19.0 to 1.23.1
+are supported.
 
 ### System Tab
 - Real-time CPU/GPU temperatures, fan speed and GPU/CPU clocks

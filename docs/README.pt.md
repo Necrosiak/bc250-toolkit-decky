@@ -53,7 +53,7 @@ Com o [BC250 Control Center](https://github.com/movacx/bc250-control-center) ins
 - **CPU** — overclock pelo detetor do Control Center, escala manual e serviço de arranque
 - **Ventoinhas** — velocidade manual por canal, ou regresso ao automático
 
-O Toolkit não guarda aqui definições próprias: usa o mesmo helper protegido do Control Center, por isso o que mudas no desktop aparece no modo de jogo, e vice-versa. O separador CU também passa por ele. Sem Control Center, o resto do plugin funciona como antes; no Bazzite o separador oferece um botão **Instalar BC250 Control Center** (RPM oficial v1.19.0, SHA-256 verificado, `rpm-ostree install` e reinício), noutros sistemas aponta para a página do projeto. O botão desaparece assim que o Control Center é detetado.
+O Toolkit não guarda aqui definições próprias: usa o mesmo helper protegido do Control Center, por isso o que mudas no desktop aparece no modo de jogo, e vice-versa. O separador CU também passa por ele. Sem Control Center, o resto do plugin funciona como antes; no Bazzite o separador oferece um botão **Instalar BC250 Control Center** (RPM oficial v1.23.1, SHA-256 verificado, `rpm-ostree install` e reinício), noutros sistemas aponta para a página do projeto. O botão desaparece assim que o Control Center é detetado.
 
 ### Separador Sistema
 - Temperaturas CPU/GPU em tempo real, velocidade da ventoinha e clocks GPU/CPU

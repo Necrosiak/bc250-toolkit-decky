@@ -53,7 +53,7 @@ Is [BC250 Control Center](https://github.com/movacx/bc250-control-center) geïns
 - **CPU** — overklokken via de detector van Control Center, handmatige schaal en opstartdienst
 - **Ventilatoren** — handmatige snelheid per kanaal, of terug naar automatisch
 
-De Toolkit bewaart hier zelf niets: hij stuurt dezelfde beschermde helper als Control Center aan, dus wijzigingen op de desktop verschijnen in de spelmodus en omgekeerd. Ook het CU-tabblad loopt erlangs. Zonder Control Center werkt de rest van de plugin zoals voorheen; op Bazzite biedt het tabblad een knop **BC250 Control Center installeren** (officiële RPM v1.19.0, SHA-256 gecontroleerd, `rpm-ostree install`, daarna herstarten), elders verwijst het naar de projectpagina. De knop verdwijnt zodra Control Center wordt gedetecteerd.
+De Toolkit bewaart hier zelf niets: hij stuurt dezelfde beschermde helper als Control Center aan, dus wijzigingen op de desktop verschijnen in de spelmodus en omgekeerd. Ook het CU-tabblad loopt erlangs. Zonder Control Center werkt de rest van de plugin zoals voorheen; op Bazzite biedt het tabblad een knop **BC250 Control Center installeren** (officiële RPM v1.23.1, SHA-256 gecontroleerd, `rpm-ostree install`, daarna herstarten), elders verwijst het naar de projectpagina. De knop verdwijnt zodra Control Center wordt gedetecteerd.
 
 ### Tabblad Systeem
 - CPU/GPU-temperaturen in realtime, ventilatortoerental en GPU/CPU-kloksnelheden

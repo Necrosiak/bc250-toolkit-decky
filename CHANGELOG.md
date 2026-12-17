@@ -2,6 +2,17 @@
 
 All notable changes to BC250-Toolkit are documented here.
 
+## 0.8.0 — 2026-12-17
+
+- **BC250 Control Center 1.23.1 is supported**, as well as 1.19.0 and every
+  version in between. Newer versions than 1.19.0 used to be refused by the
+  Tuning tab.
+- **Update button.** On Bazzite, the Tuning tab now offers to update an older
+  Control Center: official package, checksum verified, then a reboot.
+- With Control Center 1.23.1, the CPU slider starts at 3100 MHz instead of 3500,
+  the fifth fan channel can be controlled, and GPU profiles you renamed or changed
+  on the desktop show their own name and range.
+
 ## 0.7.0 — 2026-12-17
 
 - **New look, shared with BoneCast, Steamcord and SkullKey.** Each section is a

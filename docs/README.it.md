@@ -53,7 +53,7 @@ Con [BC250 Control Center](https://github.com/movacx/bc250-control-center) insta
 - **CPU** — overclock tramite il rilevatore di Control Center, scala manuale e servizio all'avvio
 - **Ventole** — velocità manuale per canale o ritorno ad automatico
 
-Il Toolkit non conserva qui impostazioni proprie: usa lo stesso helper protetto di Control Center, quindi ciò che cambi sul desktop compare in modalità gioco, e viceversa. Anche la scheda CU passa da lì. Senza Control Center il resto del plugin funziona come prima; su Bazzite la scheda offre un pulsante **Installa BC250 Control Center** (RPM ufficiale v1.19.0, SHA-256 verificato, `rpm-ostree install`, poi riavvio), altrove rimanda alla pagina del progetto. Il pulsante scompare non appena Control Center viene rilevato.
+Il Toolkit non conserva qui impostazioni proprie: usa lo stesso helper protetto di Control Center, quindi ciò che cambi sul desktop compare in modalità gioco, e viceversa. Anche la scheda CU passa da lì. Senza Control Center il resto del plugin funziona come prima; su Bazzite la scheda offre un pulsante **Installa BC250 Control Center** (RPM ufficiale v1.23.1, SHA-256 verificato, `rpm-ostree install`, poi riavvio), altrove rimanda alla pagina del progetto. Il pulsante scompare non appena Control Center viene rilevato.
 
 ### Scheda Sistema
 - Temperature CPU/GPU in tempo reale, velocità della ventola e clock GPU/CPU

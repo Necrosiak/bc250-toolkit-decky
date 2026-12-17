@@ -49,4 +49,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: BC250-Toolkit.zip
+          # v0.8.0-rc.1 : essai sur une vraie machine, jamais proposé aux utilisateurs
+          prerelease: ${{ contains(github.ref_name, '-') }}
           generate_release_notes: true

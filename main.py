@@ -458,25 +458,31 @@ async def _recheck(updater):
 # inversement, sans synchro à maintenir. Sans Control Center, le Toolkit
 # retombe sur son propre code.
 CC_HELPER = Path("/usr/libexec/bc250-control-center/bc250-quick-access-helper")
-CC_PROTOCOL = 13  # celui du helper de la v1.19.0 ; renvoyé par `status`
+# Renvoyé par `status` : 13 = v1.19.0, 21 = v1.23.1. Entre les deux, le helper n'a
+# fait qu'AJOUTER des actions et des champs (comparé ligne à ligne) ; au-delà,
+# on ne pilote rien avant d'avoir relu ce qui a changé.
+CC_PROTOCOLS = range(13, 22)
+CC_VERSION_FILE = Path("/usr/share/bc250-control-center/VERSION")
 CC_GPU_PROFILES = (
     "recovery", "balanced", "gaming", "benchmark",
     "oberon-1500", "oberon-1850", "oberon-2000",
 )
-CC_FAN_CHANNELS = (2, 3, 4, 5)
-CC_CPU_FREQUENCIES = tuple(range(3500, 4201, 50))
+# Bornes de la v1.23.1 ; un helper plus ancien refuse lui-même le canal 1 et
+# les fréquences sous 3500 MHz.
+CC_FAN_CHANNELS = (1, 2, 3, 4, 5)
+CC_CPU_FREQUENCIES = tuple(range(3100, 4201, 50))
 CC_CPU_VIDS = tuple(range(950, 1326, 5))
 CC_CPU_SCALES = tuple(range(-50, 1))
 # Le statut complet coûte umr + hwmon + systemctl : l'onglet CU et l'onglet
 # Système le sondent toutes les 5-10 s, on partage donc une lecture récente.
 CC_STATUS_MAX_AGE = 4.0
 # Installation depuis l'onglet : version FIGÉE sur celle dont on parle le
-# protocole (CC_PROTOCOL) et empreinte vérifiée avant de passer le paquet à
+# protocole (CC_PROTOCOLS) et empreinte vérifiée avant de passer le paquet à
 # rpm-ostree en root. Changer les trois ensemble, jamais « latest ».
-CC_RPM_VERSION = "1.19.0"
+CC_RPM_VERSION = "1.23.1"
 CC_RPM_URL = ("https://github.com/movacx/bc250-control-center/releases/download/"
-              "v1.19.0/bc250-control-center-1.19.0-1.fc44.noarch.rpm")
-CC_RPM_SHA256 = "914d1879f6ab6c1cd7767ce52d142f5876a1864ec878018df1a36471c618309b"
+              "v1.23.1/bc250-control-center-1.23.1.noarch.rpm")
+CC_RPM_SHA256 = "2b0cbf077b16b4bb39bcbebea86e8ae2b674fc5e326e924bbbe2555aa459d1db"
 RPM_OSTREE = Path("/usr/bin/rpm-ostree")
 
 _cc_helper_lock = asyncio.Lock()     # sérialise TOUT appel au helper, lectures comprises
@@ -525,17 +531,19 @@ def _cc_status_blocking() -> dict:
     r = _cc_run("status", timeout=20)
     if r.get("ok") is False:
         return r
-    if type(r.get("protocol")) is not int or r["protocol"] != CC_PROTOCOL:
+    if type(r.get("protocol")) is not int or r["protocol"] not in CC_PROTOCOLS:
         return {
             "ok": False,
             "protocol_mismatch": True,
-            "error": f"helper protocol {r.get('protocol')!r}, expected {CC_PROTOCOL}",
+            "error": f"helper protocol {r.get('protocol')!r}, expected {CC_PROTOCOLS[0]}-{CC_PROTOCOLS[-1]}",
         }
     return r
 
 
-def _cc_gpu_profiles(lo: int, hi: int, governor: str) -> list:
-    """Mêmes bornes que bc250cc/domain/gpu/profiles.py du Control Center."""
+def _cc_gpu_profiles(lo: int, hi: int, governor: str, custom=None) -> list:
+    """Mêmes bornes que bc250cc/domain/gpu/profiles.py du Control Center.
+    `custom` : profils renommés ou re-réglés au bureau (`gpu_custom_profiles`),
+    que le helper applique à la place des siens ; les afficher tels quels."""
     if governor == "oberon":
         cands = (
             ("oberon-1500", "Balanced", 1000, 1500),
@@ -548,6 +556,12 @@ def _cc_gpu_profiles(lo: int, hi: int, governor: str) -> list:
             ("gaming", "Gaming", max(1000, lo), 1850),
             ("benchmark", "Benchmark", max(1000, lo), 2000),
         )
+        edited = {}
+        for c in custom if isinstance(custom, list) else []:
+            if (isinstance(c, dict) and isinstance(c.get("name"), str)
+                    and type(c.get("min")) is int and type(c.get("max")) is int):
+                edited[c.get("key")] = (c["key"], c["name"][:40], c["min"], c["max"])
+        cands = tuple(edited.get(c[0], c) for c in cands)
     out = []
     for key, name, pmin, pmax in cands:
         a, b = max(lo, pmin), min(hi, pmax)
@@ -603,8 +617,27 @@ def _cc_install_supported() -> bool:
     return Path("/run/ostree-booted").exists() and RPM_OSTREE.is_file()
 
 
+def _cc_installed_version() -> str | None:
+    try:
+        v = CC_VERSION_FILE.read_text(encoding="utf-8").strip()
+    except (OSError, UnicodeError):
+        return None
+    return v if re.fullmatch(r"\d+(\.\d+){1,3}", v) else None
+
+
+def _cc_update_available() -> bool:
+    """Control Center posé par rpm-ostree, plus ancien que la version figée."""
+    have = _cc_installed_version()
+    if not have or not _cc_install_supported():
+        return False
+    key = lambda s: tuple(int(n) for n in s.split("."))
+    return key(have) < key(CC_RPM_VERSION)
+
+
 def _cc_install_staged_blocking() -> bool:
-    """Le prochain déploiement (index 0), pas encore booté, embarque déjà le paquet."""
+    """Le prochain déploiement (index 0), pas encore booté, embarque déjà le
+    paquet — et, pour une mise à jour, bien la nouvelle version."""
+    wanted = "bc250-control-center-" + (CC_RPM_VERSION if _cc_installed_version() else "")
     try:
         r = subprocess.run([str(RPM_OSTREE), "status", "--json"], text=True,
                            capture_output=True, timeout=30, check=False)
@@ -613,7 +646,7 @@ def _cc_install_staged_blocking() -> bool:
         return False
     if not deps or deps[0].get("booted"):
         return False
-    return any(str(p).startswith("bc250-control-center-")
+    return any(str(p).startswith(wanted)
                for p in deps[0].get("requested-local-packages") or [])
 
 
@@ -633,6 +666,10 @@ def _cc_install_blocking() -> None:
         if digest.hexdigest() != CC_RPM_SHA256:
             raise RuntimeError("checksum mismatch, package rejected")
         r = subprocess.run(
+            # Deux versions du même paquet local se gênent : l'ancienne sort dans
+            # la même transaction que la nouvelle entre.
+            [str(RPM_OSTREE), "uninstall", "bc250-control-center", "--install", str(rpm)]
+            if _cc_installed_version() else
             [str(RPM_OSTREE), "install", "--idempotent", str(rpm)],
             text=True, capture_output=True, timeout=1800, check=False,
             env={"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8"},
@@ -1411,12 +1448,16 @@ class Plugin:
         async with _cc_helper_lock:
             r = await asyncio.to_thread(_cc_status_blocking)
         r["available"] = True
+        if _cc_update_available():
+            r["installed_version"] = _cc_installed_version()
+            r["install"] = await self._cc_install_info()
         if r.get("ok") is not False:
             allowed = r.get("gpu_allowed_range")
             if isinstance(allowed, (list, tuple)) and len(allowed) == 2:
                 try:
                     r["gpu_profiles"] = _cc_gpu_profiles(
-                        int(allowed[0]), int(allowed[1]), str(r.get("gpu_governor", "cyan")))
+                        int(allowed[0]), int(allowed[1]), str(r.get("gpu_governor", "cyan")),
+                        r.get("gpu_custom_profiles"))
                 except (TypeError, ValueError):
                     pass
             _cc_status_cache.update(at=time.monotonic(), value=r)
@@ -1427,7 +1468,7 @@ class Plugin:
             return {"ok": False, "available": False}
         # Hors des verrous : doit répondre PENDANT une détection CPU de plusieurs minutes.
         r = await asyncio.to_thread(_cc_run, "cpu-telemetry", timeout=5)
-        if r.get("ok") is not False and r.get("protocol") != CC_PROTOCOL:
+        if r.get("ok") is not False and r.get("protocol") not in CC_PROTOCOLS:
             return {"ok": False, "protocol_mismatch": True, "error": "helper protocol mismatch"}
         return r
 
@@ -1507,7 +1548,7 @@ class Plugin:
         sc = _cc_bounded(scale, CC_CPU_SCALES)
         if f is None or sc is None:
             return {"ok": False, "error": "Unsupported CPU frequency or scale."}
-        return await self._cc_operation("cpu-scale", str(f), str(sc), timeout=200)
+        return await self._cc_operation("cpu-scale", str(f), str(sc), timeout=620)
 
     async def cc_cpu_service(self, action: str) -> dict:
         if action not in ("install", "remove"):
@@ -1525,14 +1566,15 @@ class Plugin:
                 "version": CC_RPM_VERSION}
 
     async def cc_install(self) -> dict:
-        """Installe le RPM figé du Control Center (Bazzite) ; l'onglet suit la phase."""
-        if _cc_helper_trusted():
+        """Installe ou met à jour le RPM figé du Control Center (Bazzite) ; l'onglet suit la phase."""
+        if _cc_helper_trusted() and not _cc_update_available():
             return {"ok": False, "error": "BC250 Control Center is already installed."}
         if not _cc_install_supported():
             return {"ok": False, "error": "Automatic install needs an rpm-ostree system such as Bazzite."}
         if _cc_install_state["phase"] in ("running", "staged"):
             return {"ok": True}
         _cc_install_state.update(phase="running", error=None)
+        _cc_status_cache["at"] = 0.0
         _cc_install_state["task"] = asyncio.create_task(asyncio.to_thread(_cc_install_blocking))
         return {"ok": True}
 
