@@ -1,19 +1,17 @@
 import { useEffect, useState, useCallback, useRef, ReactNode } from "react";
 import { FaMicrochip } from "react-icons/fa";
 import {
-  IcController, IcDownload, IcGear, IcGithub, IcLightning, IcRefresh,
-  IcThermometer, IcWarn,
+  IcActivity, IcBoard, IcChevron, IcController, IcCpu, IcDownload, IcFan, IcGear, IcGithub, IcGpu, IcInfo, IcLightning, IcMemory,
+  IcRefresh, IcSliders, IcThermometer, IcUsb, IcWarn,
 } from "./components/Icons";
+import { CARD, Field, Kit, MUTED, PanelSection, PanelSectionRow, Plain, SliderField, ToggleField } from "./components/Kit";
+import { StatusCard } from "./components/StatusCard";
+import { ACCENT, ActionCard, CardBtn, fill, focusHalo } from "./components/Styled";
 import {
   staticClasses,
-  PanelSection,
-  PanelSectionRow,
-  Field,
-  ToggleField,
   SteamSpinner,
   Focusable,
   DialogButton,
-  SliderField,
   ConfirmModal,
   Navigation,
   showModal,
@@ -300,7 +298,7 @@ function GamesTab({ gamesDb, savedVariants }: { gamesDb: GamesDB; savedVariants:
       </PanelSection>
 
       {installed.length > 0 ? (
-        <PanelSection title={t("installed_compat")}>
+        <PanelSection title={t("installed_compat")} icon={<IcController />}>
           <PanelSectionRow>
             <Focusable style={{ display: "flex", flexDirection: "column", gap: 4, maxHeight: 320, overflowY: "auto" }}>
               {installed.map((entry) => {
@@ -321,7 +319,7 @@ function GamesTab({ gamesDb, savedVariants }: { gamesDb: GamesDB; savedVariants:
                     {isSelected && (
                       <div style={{
                         marginLeft: 10, marginTop: 4, marginBottom: 6, paddingLeft: 8,
-                        borderLeft: "2px solid rgba(88,101,242,0.45)",
+                        borderLeft: `2px solid ${ACCENT}73`,
                         display: "flex", flexDirection: "column", gap: 5,
                       }}>
                         {hasConfigs && (
@@ -335,7 +333,7 @@ function GamesTab({ gamesDb, savedVariants }: { gamesDb: GamesDB; savedVariants:
                                   onFocus={() => setVariantFocus(i)}
                                   onBlur={() => setVariantFocus((f) => (f === i ? null : f))}
                                   style={{
-                                    padding: "3px 8px", fontSize: 10, minHeight: 0, minWidth: 0, margin: 0, borderRadius: 5,
+                                    padding: "6px 10px", fontSize: 11.5, minHeight: 0, height: "auto", lineHeight: 1.2, minWidth: 0, margin: 0, borderRadius: 8,
                                     color: "#fff", fontWeight: isActive ? 700 : 400,
                                     background: isActive ? color : "rgba(255,255,255,0.08)",
                                     // Halo blanc + lueur + léger zoom = curseur manette (kit partagé).
@@ -347,7 +345,7 @@ function GamesTab({ gamesDb, savedVariants }: { gamesDb: GamesDB; savedVariants:
                             })}
                           </Focusable>
                         )}
-                        <div style={{ fontSize: 10, color: "#aaa", lineHeight: 1.45 }}>
+                        <div style={{ fontSize: 11, color: MUTED, lineHeight: 1.45 }}>
                           <div><span style={{ color: "#67a3ff" }}>{t("label_proton")}:</span> {dispProton}{selected?.game.proton_branch ? ` — ${selected.game.proton_branch}` : ""}</div>
                           {selected?.game.proton_note && <div style={{ color: "#ff9800" }}>{selected.game.proton_note}</div>}
                           {dispLaunch && <div style={{ wordBreak: "break-all" }}><span style={{ color: "#67a3ff" }}>{t("label_launch")}:</span> {dispLaunch}</div>}
@@ -357,7 +355,7 @@ function GamesTab({ gamesDb, savedVariants }: { gamesDb: GamesDB; savedVariants:
                               {t("req_uma", { mb: dispRequires.uma_min_mb })}{dispRequires.note ? ` — ${dispRequires.note}` : ""}
                             </div>
                           )}
-                          {selected?.game.notes && <div style={{ color: "#ccc", marginTop: 2 }}>{selected.game.notes}</div>}
+                          {selected?.game.notes && <div style={{ color: MUTED, marginTop: 2 }}>{selected.game.notes}</div>}
                         </div>
                         <ActionCard color="#4caf50" active={applied} disabled={applying || applied} onClick={handleApply}>
                           {applying ? t("btn_applying") : applied ? t("btn_applied") : t("btn_apply")}
@@ -374,7 +372,7 @@ function GamesTab({ gamesDb, savedVariants }: { gamesDb: GamesDB; savedVariants:
         <PanelSection>
           <PanelSectionRow>
             <Field>
-              <div style={{ color: "#888", fontSize: "12px", textAlign: "center", padding: "8px 0" }}>
+              <div style={{ color: MUTED, fontSize: "12px", textAlign: "center", padding: "8px 0" }}>
                 {t("no_games")}
               </div>
             </Field>
@@ -510,7 +508,7 @@ function CuTab() {
   return (
     <>
       {/* Statut CU */}
-      <PanelSection title={t("cu_title")}>
+      <PanelSection title={t("cu_title")} icon={<IcGpu />}>
         <PanelSectionRow>
           <Field label={t("cu_live")}>
             <span style={{ fontWeight: "bold", color: "#67a3ff", fontSize: "14px" }}>
@@ -525,7 +523,7 @@ function CuTab() {
         {status.boot_cu != null && (
           <PanelSectionRow>
             <Field label={t("cu_boot")}>
-              <span style={{ fontSize: "12px", color: "#aaa" }}>
+              <span style={{ fontSize: "12px", color: MUTED }}>
                 {status.boot_cu} CU{status.boot_profile ? ` (${status.boot_profile})` : ""}
               </span>
             </Field>
@@ -539,14 +537,7 @@ function CuTab() {
         {!status.umr_available && (
           <>
             <PanelSectionRow>
-              <Field>
-                <div style={{
-                  fontSize: "12px", color: "#ff9800", lineHeight: "1.4",
-                  borderLeft: "3px solid #ff9800", paddingLeft: "8px",
-                }}>
-                  {t("cu_no_umr")}
-                </div>
-              </Field>
+              <Note>{t("cu_no_umr")}</Note>
             </PanelSectionRow>
             <PanelSectionRow>
               <ActionCard disabled={installingUmr} onClick={handleInstallUmr}>
@@ -558,21 +549,14 @@ function CuTab() {
       </PanelSection>
 
       {/* Avertissement + conseils fusionnés */}
-      <PanelSection title={t("cu_warn_title")}>
+      <PanelSection title={t("cu_warn_title").replace(/^\W+/, "")} icon={<IcWarn />}>
         <PanelSectionRow>
-          <div style={{
-            fontSize: "13px", color: "#ff9800", lineHeight: "1.5",
-            borderLeft: "3px solid #ff9800", paddingLeft: "10px",
-            paddingTop: "6px", paddingBottom: "6px",
-            background: "rgba(255,152,0,0.08)", borderRadius: "0 4px 4px 0",
-          }}>
-            {t("cu_disclaimer")}
-          </div>
+          <Note>{t("cu_disclaimer")}</Note>
         </PanelSectionRow>
       </PanelSection>
 
       {/* Profils */}
-      <PanelSection title={t("cu_profiles")}>
+      <PanelSection title={t("cu_profiles")} icon={<IcSliders />}>
         <PanelSectionRow>
           <Focusable style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             {CU_PROFILE_LIST.map(({ key, label, color }) => {
@@ -603,7 +587,7 @@ function CuTab() {
       </PanelSection>
 
       {/* Options */}
-      <PanelSection title={t("cu_options")}>
+      <PanelSection title={t("cu_options")} icon={<IcGear />}>
         <PanelSectionRow>
           <ToggleField
             label={t("cu_save_boot")}
@@ -629,7 +613,7 @@ function CuTab() {
 
       {/* VRAM (UMA Frame Buffer) — patch NVRAM BIOS, effectif au prochain reboot */}
       {uma && (
-        <PanelSection title={t("uma_title")}>
+        <PanelSection title={t("uma_title")} icon={<IcMemory />}>
           <PanelSectionRow>
             <Field label={t("uma_live")}>
               <span style={{ fontWeight: "bold", color: "#67a3ff", fontSize: "14px" }}>
@@ -640,36 +624,22 @@ function CuTab() {
           {umaTarget && (
             <PanelSectionRow>
               <Field label={t("uma_bios")}>
-                <span style={{ fontSize: "12px", color: "#aaa" }}>{umaTarget}</span>
+                <span style={{ fontSize: "12px", color: MUTED }}>{umaTarget}</span>
               </Field>
             </PanelSectionRow>
           )}
           {!umaSupported && (
             <PanelSectionRow>
-              <Field>
-                <div style={{
-                  fontSize: "12px", color: "#ff9800", lineHeight: "1.4",
-                  borderLeft: "3px solid #ff9800", paddingLeft: "8px",
-                }}>
-                  {t("uma_not_supported", { detail: uma.layout_detail || uma.bios_version || "?" })}
-                </div>
-              </Field>
+              <Note>{t("uma_not_supported", { detail: uma.layout_detail || uma.bios_version || "?" })}</Note>
             </PanelSectionRow>
           )}
         </PanelSection>
       )}
 
       {uma && umaSupported && (
-        <PanelSection title={t("uma_sizes")}>
+        <PanelSection title={t("uma_sizes")} icon={<IcMemory />}>
           <PanelSectionRow>
-            <div style={{
-              fontSize: "13px", color: "#ff9800", lineHeight: "1.5",
-              borderLeft: "3px solid #ff9800", paddingLeft: "10px",
-              paddingTop: "6px", paddingBottom: "6px",
-              background: "rgba(255,152,0,0.08)", borderRadius: "0 4px 4px 0",
-            }}>
-              {t("uma_disclaimer")}
-            </div>
+            <Note>{t("uma_disclaimer")}</Note>
           </PanelSectionRow>
           <PanelSectionRow>
             <Focusable style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -718,7 +688,7 @@ function CuTab() {
         <PanelSectionRow>
           <Field>
             <div style={{
-              fontSize: "10px", color: "#888", lineHeight: "1.5",
+              fontSize: "11px", color: MUTED, lineHeight: "1.5",
               whiteSpace: "pre-line", textAlign: "center",
             }}>
               {t("cu_legend")}
@@ -788,7 +758,7 @@ function CpuUnlockSection() {
       : `${st.cores ?? "?"}C / ${st.threads ?? "?"}T${st.mask ? `  ·  ${t("cpu_unlock_mask")} ${st.mask}` : ""}`;
 
   return (
-    <PanelSection title={t("cpu_unlock_title")}>
+    <PanelSection title={t("cpu_unlock_title")} icon={<IcCpu />}>
       <PanelSectionRow>
         <Field label={t("sys_cpu")}>
           <span style={{ fontWeight: "bold", fontSize: "14px", color: unlocked ? "#4caf50" : "#67a3ff" }}>
@@ -806,24 +776,14 @@ function CpuUnlockSection() {
           l'utilisateur, et afficher les deux ferait doublon. */}
       {st?.error && !unlocked && !st.mask && (
         <PanelSectionRow>
-          <Field>
-            <div style={{
-              fontSize: "12px", color: "#ff9800", lineHeight: "1.4",
-              borderLeft: "3px solid #ff9800", paddingLeft: "8px",
-            }}>{st.error}</div>
-          </Field>
+          <Note>{st.error}</Note>
         </PanelSectionRow>
       )}
 
       {st?.ok && !unlocked && st.eligible && (
         <>
           <PanelSectionRow>
-            <Field>
-              <div style={{
-                fontSize: "11px", color: "#ff9800", lineHeight: "1.5",
-                borderLeft: "3px solid #ff9800", paddingLeft: "8px",
-              }}>{t("cpu_unlock_warn")}</div>
-            </Field>
+            <Note>{t("cpu_unlock_warn")}</Note>
           </PanelSectionRow>
           <PanelSectionRow>
             <ActionCard color="#ff9800" disabled={busy} onClick={unlock}>
@@ -864,7 +824,7 @@ function CpuUnlockSection() {
       {st?.ok && !unlocked && !st.eligible && st.mask && (
         <PanelSectionRow>
           <Field>
-            <div style={{ fontSize: "11px", color: "#888", lineHeight: "1.5" }}>
+            <div style={{ fontSize: "11px", color: MUTED, lineHeight: "1.5" }}>
               {t("cpu_unlock_not_eligible")}
             </div>
           </Field>
@@ -884,7 +844,7 @@ function CpuUnlockSection() {
 
       <PanelSectionRow>
         <Field>
-          <div style={{ fontSize: "10px", color: "#888", lineHeight: "1.5", whiteSpace: "pre-line" }}>
+          <div style={{ fontSize: "11px", color: MUTED, lineHeight: "1.5", whiteSpace: "pre-line" }}>
             {t("cpu_unlock_legend")}
           </div>
         </Field>
@@ -913,10 +873,8 @@ function InfoRow({ label, children }: any) {
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       style={{
-        borderRadius: 4,
-        background: focused ? "rgba(103, 163, 255, 0.22)" : "transparent",
-        boxShadow: focused ? "0 0 0 2px #67a3ff" : "none",
-        transition: "background .08s ease, box-shadow .08s ease",
+        borderRadius: 8,
+        ...focusHalo(ACCENT, focused, 1),
       }}
     >
       <Field label={label} bottomSeparator="none">{children}</Field>
@@ -962,16 +920,16 @@ function SystemTab() {
   if (!status) return <SteamSpinner />;
 
   const tempColor = (v?: number) =>
-    !v ? "#888" : v > 85 ? "#f44336" : v > 70 ? "#ff9800" : "#4caf50";
+    !v ? MUTED : v > 85 ? "#f44336" : v > 70 ? "#ff9800" : "#4caf50";
 
   const loadColor = (v?: number) =>
-    v == null ? "#888" : v > 90 ? "#f44336" : v > 70 ? "#ff9800" : "#4caf50";
+    v == null ? MUTED : v > 90 ? "#f44336" : v > 70 ? "#ff9800" : "#4caf50";
 
   const gb = (mb: number) => `${(mb / 1024).toFixed(1)} GB`;
   const ramPct = status.mem_total_mb && status.mem_used_mb != null
     ? Math.round((status.mem_used_mb / status.mem_total_mb) * 100)
     : null;
-  const ramColor = ramPct == null ? "#888" : ramPct > 85 ? "#f44336" : ramPct > 70 ? "#ff9800" : "#4caf50";
+  const ramColor = ramPct == null ? MUTED : ramPct > 85 ? "#f44336" : ramPct > 70 ? "#ff9800" : "#4caf50";
 
   // Chaque ligne d'info est enveloppée dans un Focusable → devient un arrêt de
   // navigation manette : le D-pad descend de ligne en ligne et le QAM défile
@@ -979,14 +937,14 @@ function SystemTab() {
   // manette reste bloquée en haut et on ne voit pas le bas de l'onglet).
   return (
     <>
-      <PanelSection title={t("sys_temps")}>
+      <PanelSection title={t("sys_temps")} icon={<IcThermometer />}>
         <InfoRow label="CPU">
           <span style={{ fontWeight: "bold" }}>
             <span style={{ color: tempColor(status.cpu_temp) }}>
               {status.cpu_temp != null ? `${status.cpu_temp}°C` : t("cu_na")}
             </span>
             {status.cpu_clock_mhz != null &&
-              <span style={{ color: "#a24bfa" }}>{`  ·  ${status.cpu_clock_mhz} MHz`}</span>}
+              <span style={{ color: "#c9a6ff" }}>{`  ·  ${status.cpu_clock_mhz} MHz`}</span>}
           </span>
         </InfoRow>
         <InfoRow label="GPU">
@@ -995,7 +953,7 @@ function SystemTab() {
               {status.gpu_temp != null ? `${status.gpu_temp}°C` : t("cu_na")}
             </span>
             {status.gpu_clock_mhz != null &&
-              <span style={{ color: "#a24bfa" }}>{`  ·  ${status.gpu_clock_mhz} MHz`}</span>}
+              <span style={{ color: "#c9a6ff" }}>{`  ·  ${status.gpu_clock_mhz} MHz`}</span>}
           </span>
         </InfoRow>
         {/* Charge GPU calculée depuis les compteurs par moteur de fdinfo. Le
@@ -1007,16 +965,16 @@ function SystemTab() {
             {status.gpu_load_pct != null ? `${status.gpu_load_pct}%` : t("cu_na")}
           </span>
           {status.gpu_activity_from_firmware === false &&
-            <span style={{ color: "#666", fontSize: 10 }}>{`  ·  ${t("sys_gpu_load_note")}`}</span>}
+            <span style={{ color: MUTED, fontSize: 11 }}>{`  ·  ${t("sys_gpu_load_note")}`}</span>}
         </InfoRow>
         <InfoRow label={t("sys_fan")}>
-          <span style={{ color: status.fan_rpm ? "#67a3ff" : "#888", fontWeight: "bold" }}>
+          <span style={{ color: status.fan_rpm ? "#67a3ff" : MUTED, fontWeight: "bold" }}>
             {status.fan_rpm != null ? `${status.fan_rpm} RPM` : t("cu_na")}
           </span>
         </InfoRow>
       </PanelSection>
 
-      <PanelSection title={t("sys_res")}>
+      <PanelSection title={t("sys_res")} icon={<IcActivity />}>
         <InfoRow label={t("sys_ram")}>
           <span style={{ color: "#67a3ff", fontWeight: "bold" }}>
             {status.mem_total_mb != null ? gb(status.mem_total_mb) : t("cu_na")}
@@ -1045,7 +1003,7 @@ function SystemTab() {
         </InfoRow>
       </PanelSection>
 
-      <PanelSection title={t("sys_status")}>
+      <PanelSection title={t("sys_status")} icon={<IcInfo />}>
         <InfoRow label={t("sys_scheduler")}>
           <span style={{ color: status.scx_state === "enabled" ? "#4caf50" : "#f44336", fontSize: "12px" }}>
             {status.scx_state === "enabled"
@@ -1054,7 +1012,7 @@ function SystemTab() {
           </span>
         </InfoRow>
         <InfoRow label={t("sys_tuned")}>
-          <span style={{ fontSize: "11px", color: "#ccc" }}>{status.tuned_profile ?? t("sys_unknown")}</span>
+          <span style={{ fontSize: "11px", color: MUTED }}>{status.tuned_profile ?? t("sys_unknown")}</span>
         </InfoRow>
         <InfoRow label={t("sys_gamemode")}>
           <span style={{ color: status.gamemode_active ? "#4caf50" : "#f44336" }}>
@@ -1063,40 +1021,40 @@ function SystemTab() {
         </InfoRow>
       </PanelSection>
 
-      <PanelSection title={t("hw_title")}>
+      <PanelSection title={t("hw_title")} icon={<IcUsb />}>
         <InfoRow label={t("hw_wifi")}>
           {status.wifi?.interface ? <span style={{ color: status.wifi.state === "connected" ? "#4caf50" : "#ff9800" }}>
             {status.wifi.interface} · {status.wifi.state ?? "unknown"}{status.wifi.driver ? ` · ${status.wifi.driver}` : ""}
-          </span> : <span style={{ color: "#888" }}>{t("hw_no_adapter")}</span>}
+          </span> : <span style={{ color: MUTED }}>{t("hw_no_adapter")}</span>}
         </InfoRow>
         <InfoRow label={t("hw_dualsense")}>
-          <span style={{ color: status.dualsense?.driver_ready ? "#4caf50" : "#888" }}>
+          <span style={{ color: status.dualsense?.driver_ready ? "#4caf50" : MUTED }}>
             {status.dualsense?.driver_ready ? t("hw_driver_ready") : t("hw_driver_missing")}
             {status.dualsense?.driver_ready ? ` · ${t("hw_connected", { count: status.dualsense.connected ?? 0 })}` : ""}
           </span>
         </InfoRow>
         <InfoRow label={t("hw_display")}>
-          <span style={{ color: (status.display_connectors?.length ?? 0) > 0 ? "#4caf50" : "#888" }}>
+          <span style={{ color: (status.display_connectors?.length ?? 0) > 0 ? "#4caf50" : MUTED }}>
             {status.display_connectors?.length ? status.display_connectors.join(", ") : t("hw_no_display")}
           </span>
         </InfoRow>
         <InfoRow label={t("hw_audio")}>
-          <span style={{ color: status.audio_sink ? "#4caf50" : "#888" }}>
+          <span style={{ color: status.audio_sink ? "#4caf50" : MUTED }}>
             {status.audio_sink ?? t("hw_no_audio")}
           </span>
         </InfoRow>
         <InfoRow label={t("hw_cec")}>
-          <span style={{ color: (status.cec_devices?.length ?? 0) > 0 ? "#4caf50" : "#888" }}>
+          <span style={{ color: (status.cec_devices?.length ?? 0) > 0 ? "#4caf50" : MUTED }}>
             {status.cec_devices?.length ? `${status.cec_devices.join(", ")} · ${t("hw_cec_available")}` : t("hw_no_cec")}
           </span>
         </InfoRow>
       </PanelSection>
 
       {status.tweaks_installed && (
-        <PanelSection title="bc250-tweaks">
+        <PanelSection title="bc250-tweaks" icon={<IcBoard />}>
           {status.tweaks_last_update && (
             <InfoRow label={t("sys_last_update")}>
-              <span style={{ fontSize: "10px", color: "#aaa" }}>{status.tweaks_last_update}</span>
+              <span style={{ fontSize: "11px", color: MUTED }}>{status.tweaks_last_update}</span>
             </InfoRow>
           )}
           <PanelSectionRow>
@@ -1108,7 +1066,7 @@ function SystemTab() {
             <PanelSectionRow>
               <Field label={t("sys_log")}>
                 <div style={{
-                  fontSize: "10px", fontFamily: "monospace", color: "#aaa",
+                  fontSize: "11px", fontFamily: "monospace", color: MUTED,
                   maxHeight: "100px", overflow: "auto", whiteSpace: "pre-wrap",
                 }}>
                   {updateLog.slice(-1500)}
@@ -1228,7 +1186,7 @@ function SettingsTab({
 
   return (
     <>
-    <PanelSection title={t("set_games_section")}>
+    <PanelSection title={t("set_games_section")} icon={<IcController />}>
       <PanelSectionRow>
         <ToggleField
           label={t("set_auto")}
@@ -1245,12 +1203,12 @@ function SettingsTab({
       {meta?.updated && (
         <PanelSectionRow>
           <Field label={t("set_db_date")}>
-            <span style={{ fontSize: "11px", color: "#888" }}>{meta.updated}</span>
+            <span style={{ fontSize: "11px", color: MUTED }}>{meta.updated}</span>
           </Field>
         </PanelSectionRow>
       )}
     </PanelSection>
-    <PanelSection title={t("update_section")}>
+    <PanelSection title={t("update_section")} icon={<IcDownload />}>
       <PanelSectionRow>
         <ToggleField
           label={t("update_auto")}
@@ -1281,9 +1239,9 @@ function SettingsTab({
     </PanelSection>
 
     {/* À propos rapide */}
-    <PanelSection title={t("about")}>
+    <PanelSection title={t("about")} icon={<IcInfo />}>
       <PanelSectionRow>
-        <div style={{ fontSize: 11, color: "#aaa", lineHeight: 1.6 }}>
+        <div style={{ fontSize: 11, color: MUTED, lineHeight: 1.6 }}>
           <div><b style={{ color: "#fff" }}>BC250 Toolkit</b>{version ? ` v${version}` : ""}</div>
           <div>{t("about_by")} <span style={{ color: "#67a3ff" }}>Necrosiak</span></div>
         </div>
@@ -1314,7 +1272,7 @@ const CU_WGPS = [0, 1, 2, 3, 4];
 const wgpCount = (m: number[]) => m.reduce((n, v) => n + CU_WGPS.filter((b) => v & (1 << b)).length, 0);
 const validMasks = (m: any): m is number[] =>
   Array.isArray(m) && m.length === 4 && m.every((v) => Number.isInteger(v) && v >= 0 && v <= 31);
-const VAL = { fontSize: "12px", color: "#ddd" };
+const VAL = { fontSize: "12px", color: MUTED };
 
 function ccError(r: CcResult): string {
   if (r.error === "busy") return t("cc_busy_other");
@@ -1324,8 +1282,10 @@ function ccError(r: CcResult): string {
 
 function Note({ color = "#ff9800", children }: any) {
   return (
-    <div style={{ fontSize: "12px", color, lineHeight: "1.4", borderLeft: `3px solid ${color}`, paddingLeft: "8px", margin: "6px 0", width: "100%", boxSizing: "border-box" }}>
-      {children}
+    <div style={{ display: "flex", gap: 8, width: "100%", boxSizing: "border-box", padding: "8px 10px", borderRadius: 8,
+      fontSize: 12, lineHeight: 1.45, background: color + "1f", border: `1px solid ${color}59` }}>
+      <span aria-hidden="true" style={{ flexShrink: 0, color }}>{color === "#ff9800" ? <IcWarn /> : <IcInfo />}</span>
+      <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{children}</span>
     </div>
   );
 }
@@ -1334,7 +1294,7 @@ function Note({ color = "#ff9800", children }: any) {
 // diffère de ce qui est réellement routé.
 function CuCell({ sub, on, pending, disabled, onClick }: any) {
   const [focused, setFocused] = useState(false);
-  const c = "#67a3ff";
+  const c = fill("#67a3ff");
   return (
     <Btn
       disabled={disabled}
@@ -1342,8 +1302,8 @@ function CuCell({ sub, on, pending, disabled, onClick }: any) {
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       style={{
-        margin: 0, minWidth: 0, minHeight: 0, height: 34, padding: 0, boxSizing: "border-box",
-        borderRadius: 5, display: "flex", flexDirection: "column", alignItems: "center",
+        margin: 0, minWidth: 0, minHeight: 0, height: 38, padding: 0, boxSizing: "border-box",
+        borderRadius: 8, display: "flex", flexDirection: "column", alignItems: "center",
         justifyContent: "center", lineHeight: 1, fontSize: 10, fontWeight: 700, color: "#fff",
         background: pending ? "rgba(255,152,0,0.35)" : on ? c : "rgba(255,255,255,0.05)",
         border: `1px solid ${pending ? "#ff9800" : on ? c : "transparent"}`,
@@ -1351,7 +1311,7 @@ function CuCell({ sub, on, pending, disabled, onClick }: any) {
         ...focusHalo(c, focused, 1.06),
       }}
     >
-      <span style={{ fontSize: 8, opacity: 0.7 }}>{sub}</span>
+      <span style={{ fontSize: 9.5, opacity: 0.9 }}>{sub}</span>
       <span style={{ marginTop: 2 }}>{on ? "ON" : "—"}</span>
     </Btn>
   );
@@ -1431,9 +1391,9 @@ function TuningTab() {
 
   if (st.available === false) {
     const inst = st.install ?? {};
-    const small = { fontSize: "12px", color: "#aaa", lineHeight: "1.4", margin: "4px 0 8px" };
+    const small = { fontSize: "12px", color: MUTED, lineHeight: "1.4", margin: "4px 0 8px" };
     return (
-      <PanelSection title={t("cc_title")}>
+      <PanelSection title={t("cc_title")} icon={<IcSliders />}>
         <PanelSectionRow><Note>{t("cc_missing")}</Note></PanelSectionRow>
         {inst.phase === "staged" ? (
           <>
@@ -1473,7 +1433,7 @@ function TuningTab() {
 
   if (st.ok === false) {
     return (
-      <PanelSection title={t("cc_title")}>
+      <PanelSection title={t("cc_title")} icon={<IcSliders />}>
         <PanelSectionRow><Note color="#f44336">✗ {ccError(st)}</Note></PanelSectionRow>
         <PanelSectionRow><ActionCard onClick={refresh}><IcRefresh /> {t("cc_retry")}</ActionCard></PanelSectionRow>
       </PanelSection>
@@ -1544,7 +1504,7 @@ function TuningTab() {
 
   return (
     <>
-      <PanelSection title={t("cc_title")}>
+      <PanelSection title={t("cc_title")} icon={<IcSliders />}>
         <PanelSectionRow><Note color="#4caf50">{t("cc_synced")}</Note></PanelSectionRow>
         {msg && (
           <PanelSectionRow>
@@ -1553,7 +1513,7 @@ function TuningTab() {
         )}
       </PanelSection>
 
-      <PanelSection title={t("cc_gpu")}>
+      <PanelSection title={t("cc_gpu")} icon={<IcGpu />}>
         <PanelSectionRow><Field label={t("cc_governor")}><span style={VAL}>{st.gpu_governor_label ?? "—"}</span></Field></PanelSectionRow>
         <PanelSectionRow>
           <Field label={t("cc_gpu_range")}><span style={VAL}>{range ? `${range[0]}–${range[1]} MHz` : "—"}</span></Field>
@@ -1591,7 +1551,7 @@ function TuningTab() {
         )}
       </PanelSection>
 
-      <PanelSection title={t("cc_cu")}>
+      <PanelSection title={t("cc_cu")} icon={<IcLightning />}>
         <PanelSectionRow>
           <Field label={t("cc_cu_live")}>
             <span style={{ fontWeight: "bold", color: "#67a3ff", fontSize: "14px" }}>
@@ -1660,7 +1620,7 @@ function TuningTab() {
         </PanelSectionRow>
       </PanelSection>
 
-      <PanelSection title={t("cc_cpu")}>
+      <PanelSection title={t("cc_cpu")} icon={<IcCpu />}>
         <PanelSectionRow>
           <Field label={t("cc_now")}>
             <span style={VAL}>
@@ -1681,12 +1641,12 @@ function TuningTab() {
           </PanelSectionRow>
         )}
         <PanelSectionRow>
-          <SliderField label={t("cc_cpu_freq")} value={cpuFreq} min={3500} max={4200} step={50} showValue valueSuffix=" MHz"
+          <SliderField label={`${t("cc_cpu_freq")} ${cpuFreq} MHz`} value={cpuFreq} min={3500} max={4200} step={50}
             disabled={locked || !cpuReady} onChange={(v: number) => setCpuFreq(v)} />
         </PanelSectionRow>
         {!cpuManual && (
           <PanelSectionRow>
-            <SliderField label={t("cc_cpu_vid")} value={cpuVid} min={950} max={1325} step={5} showValue valueSuffix=" mV"
+            <SliderField label={`${t("cc_cpu_vid")} ${cpuVid} mV`} value={cpuVid} min={950} max={1325} step={5}
               disabled={locked || !cpuReady} onChange={(v: number) => setCpuVid(v)} />
           </PanelSectionRow>
         )}
@@ -1696,7 +1656,7 @@ function TuningTab() {
         </PanelSectionRow>
         {cpuManual && (
           <PanelSectionRow>
-            <SliderField label={t("cc_cpu_scale")} value={cpuScale} min={-50} max={0} step={1} showValue
+            <SliderField label={`${t("cc_cpu_scale")} ${cpuScale}`} value={cpuScale} min={-50} max={0} step={1}
               disabled={locked || !manualFreqOk} onChange={(v: number) => setCpuScale(v)} />
           </PanelSectionRow>
         )}
@@ -1722,7 +1682,7 @@ function TuningTab() {
         </PanelSectionRow>
       </PanelSection>
 
-      <PanelSection title={t("cc_fan")}>
+      <PanelSection title={t("cc_fan")} icon={<IcFan />}>
         {fans.length === 0 ? (
           <PanelSectionRow><Note>{t("cc_fan_none")}</Note></PanelSectionRow>
         ) : (
@@ -1737,7 +1697,7 @@ function TuningTab() {
               </Focusable>
             </PanelSectionRow>
             <PanelSectionRow>
-              <SliderField label={t("cc_fan_speed")} value={fanDuty} min={20} max={100} step={5} showValue valueSuffix="%"
+              <SliderField label={`${t("cc_fan_speed")} ${fanDuty}%`} value={fanDuty} min={20} max={100} step={5}
                 disabled={locked || !fan} onChange={(v: number) => setFanDuty(v)} />
             </PanelSectionRow>
             <PanelSectionRow>
@@ -1764,75 +1724,12 @@ type TabDef = { id: TabId; tKey: string; icon: ReactNode };
 const TAB_DEFS: TabDef[] = [
   { id: "games",    tKey: "tab_games",    icon: <IcController /> },
   { id: "cu",       tKey: "tab_cu",       icon: <IcLightning /> },
-  { id: "tuning",   tKey: "tab_tuning",   icon: <FaMicrochip /> },
+  { id: "tuning",   tKey: "tab_tuning",   icon: <IcSliders /> },
   { id: "system",   tKey: "tab_system",   icon: <IcThermometer /> },
   { id: "settings", tKey: "tab_settings", icon: <IcGear /> },
 ];
 
-const BtnTab = DialogButton as any;
 const Btn = DialogButton as any;
-
-// Accent Discord blurple — accent principal, comme SkullKey/Steamcord.
-const ACCENT = "#5865f2";
-
-// Halo de focus partagé : anneau blanc + lueur couleur + léger zoom (signature
-// visuelle SkullKey). Unique source de vérité, injectée dans le style de chaque
-// contrôle → tous les plugins Necrosiak se ressemblent.
-function focusHalo(color: string, focused: boolean, scale = 1.02) {
-  const c = color || ACCENT;
-  return {
-    boxShadow: focused ? `0 0 0 2px #fff, 0 0 8px 1px ${c}` : "none",
-    transform: focused ? `scale(${scale})` : "scale(1)",
-    transition: "box-shadow .08s ease, transform .08s ease",
-    zIndex: focused ? 1 : 0,
-  };
-}
-
-// Carte cliquable réutilisable façon Steamcord (liste de profils/actions) : fond
-// couleur si actif, halo blanc + lueur au focus manette. Hoistée (function).
-function CardBtn({ active, focused, color, disabled, center, onClick, onFocus, onBlur, children }: any) {
-  const c = color || ACCENT;
-  return (
-    <Btn
-      disabled={disabled}
-      onClick={onClick}
-      onFocus={onFocus}
-      onBlur={onBlur}
-      style={{
-        display: "flex", alignItems: "center", justifyContent: center ? "center" : "flex-start",
-        gap: 8, width: "100%",
-        padding: "7px 10px", margin: 0, minHeight: 0, boxSizing: "border-box",
-        borderRadius: 6, color: "#fff", fontSize: 12, fontWeight: active ? 700 : 400,
-        background: active ? c : "rgba(255,255,255,0.05)",
-        border: active ? "1px solid " + c : "1px solid transparent",
-        opacity: disabled ? 0.5 : 1,
-        ...focusHalo(c, focused),
-      }}
-    >
-      {children}
-    </Btn>
-  );
-}
-
-// CardBtn d'action isolé (Système / Réglages) : gère son propre focus, centré.
-// Pas besoin de remonter l'état au parent comme pour les listes Jeux/CU.
-function ActionCard({ color, active, disabled, onClick, children }: any) {
-  const [focused, setFocused] = useState(false);
-  return (
-    <CardBtn
-      color={color}
-      active={active}
-      disabled={disabled}
-      focused={focused}
-      center
-      onClick={onClick}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-    >
-      {children}
-    </CardBtn>
-  );
-}
 
 // Ligne de jeu façon « serveur Steamcord » : icône Steam du jeu (sinon pastille
 // colorée + initiale), nom, surbrillance bleue si sélectionné.
@@ -1849,79 +1746,84 @@ function GameRow({ name, appid, selected, focused, onClick, onFocus, onBlur }: a
       onBlur={onBlur}
       style={{
         display: "flex", alignItems: "center", gap: 8, width: "100%",
-        padding: "6px 8px", margin: 0, minHeight: 0, boxSizing: "border-box", borderRadius: 6,
-        background: focused ? "rgba(88,101,242,0.55)" : selected ? "rgba(88,101,242,0.25)" : "rgba(255,255,255,0.04)",
-        border: selected ? "1px solid rgba(88,101,242,0.6)" : "1px solid transparent",
+        padding: "7px 9px", margin: 0, minHeight: 0, height: "auto", boxSizing: "border-box", borderRadius: 8, color: "#fff",
+        background: selected ? ACCENT + "40" : "rgba(255,255,255,0.05)",
+        border: `1px solid ${selected ? ACCENT : "rgba(255,255,255,0.09)"}`,
         ...focusHalo(ACCENT, focused),
       }}
     >
       {iconUrl ? (
-        <img src={iconUrl} width={24} height={24} style={{ borderRadius: 6, flexShrink: 0, display: "block" }} />
+        <img src={iconUrl} alt="" width={28} height={28} style={{ borderRadius: 8, flexShrink: 0, display: "block" }} />
       ) : (
-        <div style={{ width: 24, height: 24, borderRadius: 6, background: "#5865f2", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, color: "#fff" }}>
+        <div style={{ width: 28, height: 28, borderRadius: 8, background: ACCENT, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, color: "#fff" }}>
           {(name || "?")[0].toUpperCase()}
         </div>
       )}
-      <span style={{ flex: 1, textAlign: "left", fontSize: 12, fontWeight: selected ? 700 : 400, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+      <span style={{ flex: 1, textAlign: "left", fontSize: 13, lineHeight: 1.3, whiteSpace: "normal", fontWeight: selected ? 700 : 600 }}>
         {name}
       </span>
-      {selected && <span style={{ fontSize: 10, color: "#67a3ff", flexShrink: 0 }}>▶</span>}
+      <IcChevron style={{ fontSize: 12, opacity: 0.8, flexShrink: 0, transform: selected ? "rotate(180deg)" : "none" }} />
     </Btn>
   );
 }
 
-// Onglet façon Steamcord : fond bleu plein au focus manette, bleu estompé si
-// actif, anneau blanc au focus. Rangée Focusable horizontale = nav D-pad correcte.
-function TabBtn({ active, focused, onClick, onFocus, onBlur, children }: any) {
+// Onglets : sélecteur dans une carte, comme dans BoneCast. Seul l'onglet ouvert
+// affiche son nom, les cinq noms ne tiennent pas côte à côte.
+function TabBtn({ active, focused, label, onClick, onFocus, onBlur, children }: any) {
   return (
-    <BtnTab
-      onClick={onClick}
-      onFocus={onFocus}
-      onBlur={onBlur}
+    <Btn
+      role="tab" aria-selected={!!active} aria-label={label} noFocusRing
+      onClick={onClick} onFocus={onFocus} onBlur={onBlur} onGamepadFocus={onFocus} onGamepadBlur={onBlur}
       style={{
-        flex: active ? "2.6 1 0" : "1 1 0", minWidth: 0, margin: 0, padding: "5px 2px",
-        fontSize: 11, minHeight: 0, boxSizing: "border-box", color: "#fff",
-        display: "flex", alignItems: "center", justifyContent: "center", gap: 4,
-        overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis",
-        background: focused
-          ? "rgba(88,101,242,0.85)"
-          : active ? "rgba(88,101,242,0.35)" : "rgba(255,255,255,0.06)",
-        fontWeight: active ? 700 : 400,
-        ...focusHalo(ACCENT, focused),
-        transition: "background .08s ease, box-shadow .08s ease, transform .08s ease",
+        flex: active ? "2.4 1 0" : "1 1 0", minWidth: 0, margin: 0, padding: "9px 2px", minHeight: 0, height: "auto",
+        boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, overflow: "hidden",
+        fontSize: 12, lineHeight: 1.2, whiteSpace: "nowrap", borderRadius: 9, fontWeight: active ? 700 : 500,
+        color: active || focused ? "#fff" : MUTED, background: active ? ACCENT : "transparent",
+        ...focusHalo(ACCENT, focused, 1),
       }}
     >
       {children}
-    </BtnTab>
+    </Btn>
   );
 }
 
 function TabBar({ tab, setTab }: { tab: TabId; setTab: (t: TabId) => void }) {
   const [focused, setFocused] = useState<string | null>(null);
   return (
-    <PanelSection>
-      <PanelSectionRow>
-        <Focusable
-          flow-children="row"
-          style={{ display: "flex", gap: 4, width: "100%", boxSizing: "border-box" }}
-        >
-          {TAB_DEFS.map(({ id, tKey, icon }) => (
-            <TabBtn
-              key={id}
-              active={tab === id}
-              focused={focused === id}
-              onClick={() => setTab(id)}
-              onFocus={() => setFocused(id)}
-              onBlur={() => setFocused((f) => (f === id ? null : f))}
-            >
-              <span>{icon}</span>
-              {tab === id && <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{t(tKey)}</span>}
-            </TabBtn>
-          ))}
-        </Focusable>
-      </PanelSectionRow>
-    </PanelSection>
+    <Focusable role="tablist" flow-children="row"
+      style={{ ...CARD, display: "flex", gap: 3, padding: 3, marginTop: 10, width: "100%", boxSizing: "border-box" }}>
+      {TAB_DEFS.map(({ id, tKey, icon }) => (
+        <TabBtn key={id} label={t(tKey)} active={tab === id} focused={focused === id}
+          onClick={() => setTab(id)} onFocus={() => setFocused(id)}
+          onBlur={() => setFocused((f) => (f === id ? null : f))}>
+          <span aria-hidden="true" style={{ display: "flex", fontSize: 14 }}>{icon}</span>
+          {tab === id && <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{t(tKey)}</span>}
+        </TabBtn>
+      ))}
+    </Focusable>
   );
+}
+
+// Carte d'état : mêmes données que l'onglet Système, relues seulement quand le
+// menu est ouvert (Steam démonte le panneau à la fermeture).
+function Header() {
+  const [status, setStatus] = useState<SystemStatus | null>(null);
+  const [cu, setCu] = useState<CuStatus | null>(null);
+  useEffect(() => {
+    const poll = () => {
+      call<[], SystemStatus>("get_system_status").then(setStatus).catch(() => {});
+      call<[], CuStatus>("get_cu_status").then(setCu).catch(() => {});
+    };
+    poll();
+    const timer = setInterval(poll, 5000);
+    return () => clearInterval(timer);
+  }, []);
+  const detail = [
+    cu?.cu_count ? `${cu.cu_count} CU` : "",
+    status?.cpu_cores != null && status?.cpu_threads != null ? `${status.cpu_cores}C / ${status.cpu_threads}T` : "",
+    status?.fan_rpm ? `${status.fan_rpm} RPM` : "",
+  ].filter(Boolean).join(" · ");
+  return <StatusCard detail={detail || "…"} cpu={status?.cpu_temp} gpu={status?.gpu_temp} />;
 }
 
 // ── Plugin principal ──────────────────────────────────────────────────────────
@@ -1972,8 +1874,11 @@ function Content() {
   if (!dbLoaded) return <SteamSpinner />;
 
   return (
-    <>
-      <TabBar tab={tab} setTab={setTab} />
+    <Kit>
+      <Plain>
+        <Header />
+        <TabBar tab={tab} setTab={setTab} />
+      </Plain>
       {tab === "games"    && <GamesTab gamesDb={gamesDb} savedVariants={savedVariants} />}
       {tab === "cu"       && <CuTab />}
       {tab === "tuning"   && <TuningTab />}
@@ -1986,7 +1891,7 @@ function Content() {
           onRefreshDb={refreshDb}
         />
       )}
-    </>
+    </Kit>
   );
 }
 

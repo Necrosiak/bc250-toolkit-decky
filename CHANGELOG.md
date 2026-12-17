@@ -2,6 +2,21 @@
 
 All notable changes to BC250-Toolkit are documented here.
 
+## 0.7.0 — 2026-12-17
+
+- **New look, shared with BoneCast, Steamcord and SkullKey.** Each section is a
+  rounded card with its own icon, and the tabs sit in one bar.
+- **A status card at the top of every tab** shows the active compute units, CPU
+  cores, fan speed, and the CPU and GPU temperatures.
+- Coloured buttons are darker, so their white text is easier to read. Steam's
+  high contrast and reduced motion settings are followed.
+- Game names and system values wrap to the next line instead of being cut.
+
+Validation: every tab was opened on a BC-250 in Game Mode with Decky 4.0.0, with
+controller navigation on the Games tab and high contrast on the CU, Tuning and
+System tabs. Profiles, overclocking and fan controls were not applied again: what
+they do has not changed.
+
 ## 0.6.5 — 2026-11-23
 
 - Tidier Settings tab: the game-profile options now sit under their own
