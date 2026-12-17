@@ -12,6 +12,11 @@ All notable changes to BC250-Toolkit are documented here.
 - With Control Center 1.23.1, the CPU slider starts at 3100 MHz instead of 3500,
   the fifth fan channel can be controlled, and GPU profiles you renamed or changed
   on the desktop show their own name and range.
+- The Fans section starts on the channel where a fan is actually spinning.
+
+Validation: on a BC-250 with Bazzite, the Update button replaced 1.19.0 with
+1.23.1, and after the reboot the tab read the GPU, compute units, CPU and fans
+correctly. Profiles, overclocking and fan speeds were not applied again.
 
 ## 0.7.0 — 2026-12-17
 

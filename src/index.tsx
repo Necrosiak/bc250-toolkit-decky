@@ -1391,7 +1391,11 @@ function TuningTab() {
     const cpu = st.cpu_active_profile ?? st.cpu_saved_profile;
     if (cpu?.frequency) setCpuFreq(cpu.frequency);
     if (typeof cpu?.scale === "number") setCpuScale(cpu.scale);
-    const fan = (st.fan_channel_options ?? []).find((o: any) => o.available);
+    // Le canal où un ventilateur tourne vraiment, sinon celui par défaut du helper :
+    // depuis la 1.23 le premier de la liste est une prise souvent vide.
+    const usable = (st.fan_channel_options ?? []).filter((o: any) => o.available);
+    const fan = usable.find((o: any) => o.rpm > 0)
+      ?? usable.find((o: any) => o.channel === (st.fan_default_channel ?? 2)) ?? usable[0];
     if (fan) {
       setFanChannel(fan.channel);
       if (typeof fan.percent === "number") setFanDuty(Math.max(20, Math.min(100, Math.round(fan.percent / 5) * 5)));
