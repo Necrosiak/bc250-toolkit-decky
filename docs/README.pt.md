@@ -11,7 +11,7 @@ Um plugin [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader) para
 
 <p align="center">
   <img src="../assets/screenshots/toolkit-games.jpg" width="49%" alt="BC250 Toolkit"/>
-  <img src="../assets/screenshots/toolkit-cu.jpg" width="49%" alt="BC250 Toolkit"/>
+  <img src="../assets/screenshots/toolkit-system.jpg" width="49%" alt="System tab"/>
 </p>
 
 ## Funcionalidades
