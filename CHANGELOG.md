@@ -2,6 +2,18 @@
 
 All notable changes to BC250-Toolkit are documented here.
 
+## 0.8.1 — 2026-12-19
+
+- **The sliders use the plugin's color again.** Steam changed the internal names
+  our styles relied on, so they had gone back to Steam's blue.
+- **No more black rectangle** while the CU/UMA and Tuning tabs load.
+- **The name of the Settings tab is no longer cut off** in German, Italian and
+  Portuguese.
+
+Validation: type check and build pass. On a BC-250 in Game Mode, the five tabs were
+measured in the nine languages: nothing leaves the panel. Profiles, overclocking and
+fan speeds did not change and were not applied again.
+
 ## 0.8.0 — 2026-12-17
 
 - **BC250 Control Center 1.23.1 is supported**, as well as 1.19.0 and every

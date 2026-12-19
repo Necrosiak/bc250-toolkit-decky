@@ -18,7 +18,9 @@ export const MUTED = "var(--bt-muted, rgba(255,255,255,0.65))";
 // Les classes de Steam changent à chaque mise à jour : on les lit, et une classe
 // absente ne fait que laisser l'aspect d'origine.
 function css(): string {
-  const cls = (map: any, key: string) => (map?.[key] ? "." + map[key] : ".bt-absent");
+  // Steam donne parfois deux noms (« A- B- ») : un seul suffit, les deux ensemble
+  // faisaient un sélecteur faux, ignoré sans erreur.
+  const cls = (map: any, key: string) => (map?.[key] ? "." + String(map[key]).trim().split(/\s+/)[0] : ".bt-absent");
   const field = cls(gamepadDialogClasses, "Field"), track = cls(gamepadSliderClasses, "SliderTrack");
   const section = cls(quickAccessControlsClasses, "PanelSection"), handle = cls(gamepadSliderClasses, "SliderHandle");
   const row = cls(gamepadDialogClasses, "FieldChildrenWithIcon"), inner = cls(gamepadDialogClasses, "FieldChildrenInner");
@@ -37,7 +39,7 @@ function css(): string {
 .bt-slider ${field}${field}${field} ${labelRow} { width: 100%; margin: 0; }
 .bt-slider ${field}${field}${field} ${label} { display: none; }
 .bt-slider ${field}${field}${field} ${inner} { min-width: 0 !important; max-width: 100%; flex: 1 1 auto; }
-.bt-slider ${track}${track} { --left-track-color: ${ACCENT}; }
+.bt-slider ${track}${track}, .bt-slider .SliderTrack.SliderTrack { --left-track-color: ${ACCENT}; }
 .bt-slider .DialogSlider_Container { padding: 4px 0; margin: 0; background: transparent; }
 .bt-slider .DialogSlider_Value { background: ${ACCENT}; }
 /* Réglages d'accessibilité de Steam, transmis par ces deux requêtes. */

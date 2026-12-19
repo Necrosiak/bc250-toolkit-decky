@@ -10,7 +10,7 @@ import { ACCENT, ActionCard, CardBtn, fill, focusHalo } from "./components/Style
 import {
   staticClasses,
   SteamSpinner,
-  Focusable,
+  Focusable, NavEntryPositionPreferences,
   DialogButton,
   ConfirmModal,
   Navigation,
@@ -323,7 +323,7 @@ function GamesTab({ gamesDb, savedVariants }: { gamesDb: GamesDB; savedVariants:
                         display: "flex", flexDirection: "column", gap: 5,
                       }}>
                         {hasConfigs && (
-                          <Focusable flow-children="row" style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                          <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                             {variants.map((v, i) => {
                               const isActive = variantIdx === i;
                               const isFocused = variantFocus === i;
@@ -498,7 +498,7 @@ function CuTab() {
     }
   };
 
-  if (!status) return <SteamSpinner />;
+  if (!status) return <SteamSpinner background="transparent" />;
 
   // Réglage UMA effectif côté BIOS : mode Auto OU taille Auto = le firmware décide.
   const umaFb = uma?.current?.uma_frame_buffer?.label ?? null;
@@ -917,7 +917,7 @@ function SystemTab() {
     }
   };
 
-  if (!status) return <SteamSpinner />;
+  if (!status) return <SteamSpinner background="transparent" />;
 
   const tempColor = (v?: number) =>
     !v ? MUTED : v > 85 ? "#f44336" : v > 70 ? "#ff9800" : "#4caf50";
@@ -1350,7 +1350,7 @@ function CcInstall({ inst, installed, refresh }: { inst: any; installed?: string
             call<[], CcResult>("cc_install").then(refresh).catch(() => refresh());
           }}>
           {inst.phase === "running"
-            ? <><SteamSpinner /> {t("cc_installing")}</>
+            ? <><SteamSpinner background="transparent" /> {t("cc_installing")}</>
             : <><IcDownload /> {t(installed ? "cc_update_btn" : "cc_install_btn")}</>}
         </ActionCard>
       </PanelSectionRow>
@@ -1432,7 +1432,7 @@ function TuningTab() {
     }
   };
 
-  if (!st) return <SteamSpinner />;
+  if (!st) return <SteamSpinner background="transparent" />;
 
   if (st.available === false) {
     return (
@@ -1795,7 +1795,7 @@ function TabBtn({ active, focused, label, onClick, onFocus, onBlur, children }: 
       role="tab" aria-selected={!!active} aria-label={label} noFocusRing
       onClick={onClick} onFocus={onFocus} onBlur={onBlur} onGamepadFocus={onFocus} onGamepadBlur={onBlur}
       style={{
-        flex: active ? "2.4 1 0" : "1 1 0", minWidth: 0, margin: 0, padding: "9px 2px", minHeight: 0, height: "auto",
+        flex: active ? "2.4 0 auto" : "1 1 0", maxWidth: active ? "60%" : undefined, minWidth: 0, margin: 0, padding: active ? "9px 8px" : "9px 2px", minHeight: 0, height: "auto",
         boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, overflow: "hidden",
         fontSize: 12, lineHeight: 1.2, whiteSpace: "nowrap", borderRadius: 9, fontWeight: active ? 700 : 500,
         color: active || focused ? "#fff" : MUTED, background: active ? ACCENT : "transparent",
@@ -1810,7 +1810,7 @@ function TabBtn({ active, focused, label, onClick, onFocus, onBlur, children }: 
 function TabBar({ tab, setTab }: { tab: TabId; setTab: (t: TabId) => void }) {
   const [focused, setFocused] = useState<string | null>(null);
   return (
-    <Focusable role="tablist" flow-children="row"
+    <Focusable role="tablist" flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X}
       style={{ ...CARD, display: "flex", gap: 3, padding: 3, marginTop: 10, width: "100%", boxSizing: "border-box" }}>
       {TAB_DEFS.map(({ id, tKey, icon }) => (
         <TabBtn key={id} label={t(tKey)} active={tab === id} focused={focused === id}
@@ -1891,7 +1891,7 @@ function Content() {
     notify({ title: "BC250 Toolkit", body: t("toast_db_ok"), duration: 2000 });
   };
 
-  if (!dbLoaded) return <SteamSpinner />;
+  if (!dbLoaded) return <SteamSpinner background="transparent" />;
 
   return (
     <Kit>
