@@ -763,7 +763,7 @@ class Plugin:
 
     async def _autoupdate_check(self):
         # Silent release check at boot: if enabled and a newer release exists,
-        # download + unpack over the plugin dir and restart plugin_loader.
+        # download + unpack over the plugin dir, then let the frontend reload us.
         try:
             if not updater.is_autoupdate_enabled():
                 return
@@ -786,15 +786,12 @@ class Plugin:
             # Steam UI. Measured here on 2026-09-13.
             res = await updater.apply(info["url"])
             if res.get("ok"):
-                if updater.restart_loader():
-                    return
-                # Being root is NOT enough on its own: until 2026-09-22 the
-                # restart died on the loader's bundled libraries before polkit
-                # was ever reached, for every plugin alike (see restart_loader).
-                # Keep the honest branch — a silent no-reload is exactly what
-                # kept machines on stale code (Steamcord #52).
-                print(f"[BC250 updater] {info['latest']} written to disk; loader "
-                      "restart refused — active at next Steam start")
+                # ⛔ Never restart plugin_loader from here. We are root, so systemd
+                # accepts it, and it stops EVERY plugin: a BoneCast live or a
+                # Steamcord call would be cut (seen on 2026-12-19). The frontend
+                # asks the loader to reload this plugin alone instead.
+                print(f"[BC250 updater] {info['latest']} written to disk; "
+                      "the frontend reloads this plugin")
                 self._pending_update = {"version": info["latest"], "reload": True}
                 return
             print(f"[BC250 updater] update aborted: {res.get('error', 'unknown reason')}")
@@ -803,13 +800,13 @@ class Plugin:
         except Exception as e:
             print(f"[BC250 updater] auto-check error: {e}")
 
-    # Failure notice parked by _autoupdate_check, taken by the frontend that notifies.
+    # Parked by _autoupdate_check, taken by the frontend: reload us, or report a failure.
     _pending_update = None
 
     async def take_pending_update(self):
-        """Hand the failed-update notice to the frontend, once.
+        """Hand the update notice to the frontend, once.
 
-        Cleared on read: the notification must fire ONCE, not on every QAM open.
+        Cleared on read: the reload or the notification must happen ONCE.
         """
         pending, self._pending_update = self._pending_update, None
         return pending or {}

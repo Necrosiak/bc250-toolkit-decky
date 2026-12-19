@@ -2,6 +2,21 @@
 
 All notable changes to BC250-Toolkit are documented here.
 
+## 0.8.2 — 2026-12-19
+
+- **An automatic update no longer restarts every plugin.** The Toolkit restarted
+  the whole Decky Loader to load its new version, which would cut a BoneCast live
+  or a Steamcord call. It now reloads only itself. The update to 0.8.2 is still
+  installed by the old code, so it restarts Decky one last time.
+- **No more false failure message**: an update that is installed but not loaded yet
+  now says so, instead of asking you to install it by hand.
+- On a slow connection at startup, the plugin waits long enough to finish the update.
+
+Validation: new tests cover the update steps and run before every release. On a
+BC-250, a simulated update reloaded the Toolkit alone: Decky and the other plugins
+kept running. A real automatic update with the new code can only be seen with the
+next version.
+
 ## 0.8.1 — 2026-12-19
 
 - **The sliders use the plugin's color again.** Steam changed the internal names

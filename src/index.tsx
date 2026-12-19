@@ -1915,10 +1915,10 @@ function Content() {
   );
 }
 
-// ── Auto-update: the frontend only REPORTS ───────────────────────────────────
+// ── Auto-update: the frontend reloads or reports ─────────────────────────────
 // The backend installs (it may: the plugin directory is root-owned, but the
-// files inside belong to us). It is the only side that cannot raise a
-// notification — hence this relay.
+// files inside belong to us). It can neither raise a notification nor reload
+// itself without stopping every other plugin — hence this relay.
 //
 // ⛔ Do NOT call `DeckyBackend.call('utilities/install_plugin', …)`: that is the
 // Decky Store route. It unpacks, then reports the install to
@@ -1926,15 +1926,24 @@ function Content() {
 // runs: files written, plugin never reloaded, and an "update in progress" modal
 // frozen across the Steam UI. Measured on 2026-09-13 on BC250-Toolkit.
 const UPDATE_POLL_MS = 5000;
-const UPDATE_POLL_TRIES = 36; // 3 minutes, enough for a cold Game Mode boot
+const UPDATE_POLL_TRIES = 96; // 8 minutes: the backend retries a missing network for 5
 
-async function reportFailedUpdate() {
+async function finishAutoUpdate() {
   for (let i = 0; i < UPDATE_POLL_TRIES; i++) {
     let notice: any = null;
     try {
       notice = await call<[], any>("take_pending_update");
     } catch {
       // Backend not reachable yet — not a failure, we come back.
+    }
+    if (notice?.reload) {
+      try {
+        // This plugin alone: a live or a call in another plugin goes on.
+        await (window as any).DeckyBackend.call("loader/reload_plugin", "BC250 Toolkit");
+      } catch {
+        notify({ title: "BC250 Toolkit", body: `Update ${notice.version} installed — it becomes active the next time Steam starts.` });
+      }
+      return;
     }
     if (notice?.version) {
       const body = `Update ${notice.version} could not be installed automatically. `
@@ -1964,7 +1973,7 @@ async function reportFailedUpdate() {
 
 export default definePlugin(() => {
 
-  reportFailedUpdate();
+  finishAutoUpdate();
   // Auto-apply persistant : enregistré au chargement du plugin (= démarrage Steam),
   // actif toute la session même panneau fermé. À chaque jeu lancé connu de la DB,
   // si l'auto-apply est activé, on (ré)applique sa config (variante sauvegardée).
