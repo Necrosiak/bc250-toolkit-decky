@@ -17,7 +17,7 @@ jobs:
     steps:
       - name: Check game-request label
         id: check_label
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         with:
           script: |
             const labels = context.payload.issue.labels.map(l => l.name);
@@ -28,7 +28,7 @@ jobs:
             core.setOutput('issue_body', context.payload.issue.body);
             core.setOutput('issue_title', context.payload.issue.title);
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Parse issue and create PR
         id: create_pr
@@ -49,20 +49,32 @@ jobs:
               m = re.search(pattern, body, re.DOTALL)
               return m.group(1).strip() if m else ""
 
-          game_name    = extract_field(body, "Game Name")
-          app_id       = extract_field(body, "Steam App ID")
-          proton       = extract_field(body, "Proton Version")
-          compat_tool  = extract_field(body, "Compat Tool ID (optional)")
-          launch_opts  = extract_field(body, "Launch Options")
+          # Everything below comes from an issue anyone can write: one printable
+          # line, so it cannot add outputs to this step or fields to the commit.
+          def line(field, limit=120):
+              text = " ".join(extract_field(body, field).split())
+              if text == "_No response_":      # GitHub's text for an empty field
+                  return ""
+              return "".join(c for c in text if c.isprintable())[:limit]
+
+          game_name    = line("Game Name")
+          app_id       = line("Steam App ID")
+          proton       = line("Proton Version")
+          compat_tool  = line("Compat Tool ID (optional)")
+          launch_opts  = line("Launch Options", 1000)
           notes        = extract_field(body, "Notes")
-          tested_by    = extract_field(body, "Tested By (optional)")
+          tested_by    = line("Tested By (optional)")
 
           if not game_name or not app_id or not notes:
               print("Missing required fields (game_name, app_id, notes). Aborting.")
               sys.exit(1)
 
-          if not re.fullmatch(r'\d+', app_id):
+          if not re.fullmatch(r'[0-9]{1,10}', app_id):
               print(f"Invalid App ID: {app_id}")
+              sys.exit(1)
+
+          if compat_tool and not re.fullmatch(r'[A-Za-z0-9._-]{1,60}', compat_tool):
+              print("Invalid compat tool")
               sys.exit(1)
 
           with open("games_db.json", "r") as f:
@@ -111,6 +123,10 @@ jobs:
 
           Submitted via issue #{issue_number}.
 
+          **Launch options can run any command on the machines that use them. Read them before merging:**
+
+              {launch_opts or "(none)"}
+
           Closes #{issue_number}
           """
 
@@ -134,12 +150,15 @@ jobs:
 
       - name: Comment on issue
         if: steps.create_pr.outputs.pr_url != ''
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        env:
+          PR_URL: ${{ steps.create_pr.outputs.pr_url }}
+          GAME_NAME: ${{ steps.create_pr.outputs.game_name }}
+          APP_ID: ${{ steps.create_pr.outputs.app_id }}
         with:
           script: |
-            const prUrl = '${{ steps.create_pr.outputs.pr_url }}';
-            const gameName = '${{ steps.create_pr.outputs.game_name }}';
-            const appId = '${{ steps.create_pr.outputs.app_id }}';
+            // Read as data: pasted into the script, a game name could run as code.
+            const { PR_URL: prUrl, GAME_NAME: gameName, APP_ID: appId } = process.env;
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
