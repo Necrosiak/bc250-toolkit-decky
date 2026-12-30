@@ -30,6 +30,8 @@ Sécurité — verrous cumulatifs avant tout patch :
 
 from __future__ import annotations
 
+import stat
+import os
 import hashlib
 import struct
 import subprocess
@@ -361,23 +363,25 @@ def set_uma_mode(label: str, backup_dir: Path = DEFAULT_BACKUP_DIR) -> dict:
 
 
 def restore_backup(backup_path: Path) -> dict:
-    p = find_setup_variable()
-    if not p:
-        return {"ok": False, "error": "Variable Setup introuvable"}
-    if not backup_path.exists():
-        return {"ok": False, "error": f"Backup introuvable: {backup_path}"}
-    raw = backup_path.read_bytes()
+    """Réécrit un backup, seulement s'il a exactement la forme de la variable
+    actuelle : même taille, mêmes attributs EFI. Un fichier abîmé, tronqué ou
+    remplacé par un lien ne doit jamais atteindre la NVRAM."""
+    current = read_setup_raw()
+    if not current or len(current) <= 4:
+        return {"ok": False, "error": "Lecture de la variable Setup impossible"}
     try:
-        _set_immutable(p, False)
-        try:
-            p.write_bytes(raw)
-            return {"ok": True, "reboot_required": True}
-        finally:
-            _set_immutable(p, True)
-    except PermissionError:
-        ok, msg = _helper_write(p, raw)
-        if ok:
-            return {"ok": True, "reboot_required": True}
-        return {"ok": False, "error": f"Restauration échouée: {msg}"}
-    except Exception as e:
-        return {"ok": False, "error": str(e)}
+        fd = os.open(backup_path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as f:
+            if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):
+                return {"ok": False, "error": "Backup refusé : ce n'est pas un fichier normal"}
+            raw = f.read(len(current) + 1)
+    except OSError as e:
+        return {"ok": False, "error": f"Backup illisible: {e.strerror}"}
+    if len(raw) != len(current):
+        return {"ok": False, "error": f"Backup refusé : taille inattendue (attendu {len(current)} octets)"}
+    if raw[:4] != current[:4]:
+        return {"ok": False, "error": "Backup refusé : attributs EFI différents"}
+    if not any(raw[4:]):
+        return {"ok": False, "error": "Backup refusé : fichier vide"}
+    ok, msg = write_setup_data(raw[4:])
+    return {"ok": True, "reboot_required": True} if ok else {"ok": False, "error": f"Restauration échouée: {msg}"}

@@ -7,7 +7,7 @@
 - Muestra la configuración recomendada para el BC-250 (versión Proton, opciones de lanzamiento, notas, requisitos de hardware)
 - **Variantes de configuración** — cuando un juego ofrece varios perfiles optimizados (p. ej. *Stable* vs *Performance*), se elige uno con un selector; la elección se recuerda
 - **Botón Aplicar** — en una sola acción escribe las opciones de lanzamiento, selecciona el build de Proton/GE-Proton y aplica los overrides de GPU por juego (opciones RADV de `~/.drirc`)
-- **Auto-apply** (opt-in) — aplica la configuración completa automáticamente al iniciar un juego conocido; al activarlo también preconfigura todos los juegos instalados que estén en la base de datos
+- **Auto-apply** (opt-in) — aplica la configuración completa automáticamente al iniciar un juego conocido; al activarlo también preconfigura todos los juegos instalados que estén en la base de datos. Las opciones de inicio pueden ejecutar comandos: solo usa las incluidas en el plugin o las que ya haya aplicado, y pide leer antes una nueva
 
 ## Pestaña CU/UMA (Compute Units y VRAM)
 - Lectura en vivo del número de CU activos a través de los registros SPI de la GPU

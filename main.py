@@ -38,7 +38,10 @@ except Exception:
 
 GAMES_DB_URL = "https://raw.githubusercontent.com/Necrosiak/bc250-toolkit-decky/main/games_db.json"
 LOCAL_DB_PATH = Path(os.path.dirname(__file__)) / "games_db.json"
-CACHE_DB_PATH = Path("/tmp/bc250_games_db_cache.json")
+# In the plugin's own folder, which belongs to root: in /tmp, any program could
+# have put another file there, and this backend runs as root.
+CACHE_DB_PATH = Path(os.path.dirname(__file__)) / "games_db_cache.json"
+MAX_DB_BYTES = 4 << 20
 TWEAKS_APPLY = "/opt/bc250-tweaks/apply.sh"
 TWEAKS_UPDATE = "/opt/bc250-tweaks/update.sh"
 
@@ -114,7 +117,7 @@ CU_RESTORE_SCRIPT = Path("/usr/local/bin/bc250-cu-restore")
 CU_SERVICE_NAME   = "bc250-cu-profile"
 CU_SERVICE_PATH   = Path(f"/etc/systemd/system/{CU_SERVICE_NAME}.service")
 CU_MANAGER        = Path("/usr/local/bin/bc250-cu-live-manager")
-CU_LIVE_CACHE     = Path("/tmp/bc250-cu-live.json")  # état courant, effacé au reboot
+CU_LIVE_CACHE     = Path("/run/bc250-cu-live.json")  # état courant, effacé au reboot ; /run est à root, pas /tmp
 
 # Déverrouillage CPU au boot (8C/16T). Les scripts sont RECOPIÉS hors du dossier
 # du plugin : celui-ci est réécrit à chaque mise à jour Decky, et un service du
@@ -908,9 +911,14 @@ class Plugin:
                 headers={"User-Agent": "BC250-Toolkit-Decky/0.1"},
             )
             with urllib.request.urlopen(req, timeout=5) as resp:
-                data = json.loads(resp.read().decode())
+                raw = resp.read(MAX_DB_BYTES + 1)
+            data = json.loads(raw.decode()) if len(raw) <= MAX_DB_BYTES else None
+            if isinstance(data, dict):
                 self._games_db = data
-                CACHE_DB_PATH.write_text(json.dumps(data))
+                try:
+                    CACHE_DB_PATH.write_text(json.dumps(data))
+                except OSError:
+                    pass
                 return
         except Exception:
             pass
@@ -1386,9 +1394,30 @@ class Plugin:
 
     # ── Orchestrateur : appliquer une config (variante) complète ───────────────
 
-    async def apply_game_config(self, app_id: int, variant_index: int | None = None) -> dict:
+    def _launch_known(self, app_id: int, launch: str) -> bool:
+        """Shipped with this version for this game, or already applied by hand.
+        A launch option can run any command, and the online list can change
+        between two versions of the plugin."""
+        if launch in (self._read_settings().get("approved_launch") or {}).get(str(app_id), []):
+            return True
+        try:
+            entry = json.loads(LOCAL_DB_PATH.read_text()).get(str(app_id)) or {}
+        except (OSError, ValueError):
+            return False
+        return launch in [c.get("launch_options") for c in (entry, *(entry.get("configs") or []))]
+
+    def _approve_launch(self, app_id: int, launch: str) -> None:
+        s = self._read_settings()
+        known = s.setdefault("approved_launch", {}).setdefault(str(app_id), [])
+        if launch not in known:
+            known.append(launch)
+            self._write_settings(s)
+
+    async def apply_game_config(self, app_id: int, variant_index: int | None = None, auto: bool = False) -> dict:
         """Applique une config complète d'un jeu : compat_tool + launch_options + radv.
-        variant_index=None → config stable (top-level). Sinon → configs[variant_index]."""
+        variant_index=None → config stable (top-level). Sinon → configs[variant_index].
+        auto=True (rien n'a été lu par l'utilisateur) : une option de lancement
+        inconnue n'est pas appliquée, elle est renvoyée dans `launch_new`."""
         entry = self._games_db.get(str(app_id))
         if not entry:
             return {"ok": False, "error": f"Jeu {app_id} absent de la DB"}
@@ -1410,7 +1439,12 @@ class Plugin:
                 result["compat_error"] = r.get("error")
 
         launch = cfg.get("launch_options")
+        if launch and auto and not self._launch_known(app_id, launch):
+            result["launch_new"] = launch
+            launch = None
         if launch:
+            if not auto:
+                self._approve_launch(app_id, launch)
             r = await self.apply_launch_options(app_id, launch)
             result["applied"]["launch_options"] = launch
             if not r.get("ok"):

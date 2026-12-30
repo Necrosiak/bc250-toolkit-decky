@@ -2,6 +2,28 @@
 
 All notable changes to BC250-Toolkit are documented here.
 
+## 0.8.3 — 2026-12-30
+
+Security fixes, after a review by [@numeraltrace](https://github.com/numeraltrace)
+([#2](https://github.com/Necrosiak/bc250-toolkit-decky/issues/2)). Thank you!
+
+- **Updates are checked before they are installed.** Only the official archive of this
+  repository is accepted, its checksum must match, and downloads and archives have a
+  size limit.
+- **A BIOS backup is checked before it is restored.** Its size and attributes must match
+  the current settings exactly. A damaged file or a link is refused, and nothing is written.
+- **Launch options are never trusted blindly.** They can run commands, and the game list
+  is updated online. "Auto-apply" now only uses the options shipped with the plugin and
+  those you have already applied yourself. A new one is left out, and a notification asks
+  you to read it first. The Games tab also explains the risk.
+- **The plugin's temporary files moved** out of a folder that every program can write to.
+- **The repository is better protected**: a game request is only ever read as text, the
+  tools that build the releases are fixed versions, and releases have a build attestation.
+
+Validation: new tests cover each point and run before every release; the type check and
+the build pass. No BIOS setting was written on a real machine for this version, and a
+real update with the new checks can only be seen with the next version.
+
 ## 0.8.2 — 2026-12-19
 
 - **An automatic update no longer restarts every plugin.** The Toolkit restarted

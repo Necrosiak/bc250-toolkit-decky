@@ -34,6 +34,8 @@ let _locale: Locale | null = null;
 
 const T: Record<Locale, Dict> = {
   en: {
+    toast_launch_new: "New launch option for {name}: not applied. Read it in the Games tab, then press Apply.",
+    launch_warning: "Launch options can run commands on your machine. Read them before you apply.",
     // Tabs
     tab_games: "Games",
     tab_cu: "CU/UMA",
@@ -148,6 +150,8 @@ const T: Record<Locale, Dict> = {
     toast_db_ok: "DB updated",
   },
   fr: {
+    toast_launch_new: "Nouvelle option de lancement pour {name} : non appliquée. Lisez-la dans l’onglet Jeux, puis appuyez sur Appliquer.",
+    launch_warning: "Les options de lancement peuvent exécuter des commandes sur votre machine. Lisez-les avant de les appliquer.",
     tab_games: "Jeux", tab_cu: "CU/UMA", tab_system: "Système", tab_settings: "Réglages",
     about: "À propos", about_by: "par",
     db_optimized: "Jeux optimisés pour BC-250",
@@ -231,6 +235,8 @@ const T: Record<Locale, Dict> = {
     set_db_date: "DB mise à jour le", set_contribute: "Contribuer", toast_db_ok: "DB mise à jour",
   },
   de: {
+    toast_launch_new: "Neue Startoption für {name}: nicht angewendet. Im Spiele-Tab lesen, dann anwenden.",
+    launch_warning: "Startoptionen können Befehle auf deinem Gerät ausführen. Lies sie vor dem Anwenden.",
     tab_games: "Spiele", tab_cu: "CU/UMA", tab_system: "System", tab_settings: "Einstellungen",
     db_optimized: "Optimierte Spiele für BC-250",
     db_count: "{count} Spiele",
@@ -300,6 +306,8 @@ const T: Record<Locale, Dict> = {
     update_done_note: "BC250 Toolkit {v} ist installiert. Schließe das Schnellzugriffsmenü und öffne es erneut, um es zu laden.",
   },
   es: {
+    toast_launch_new: "Nueva opción de inicio para {name}: no aplicada. Léela en la pestaña Juegos y pulsa Aplicar.",
+    launch_warning: "Las opciones de inicio pueden ejecutar comandos en tu equipo. Léelas antes de aplicarlas.",
     tab_games: "Juegos", tab_cu: "CU/UMA", tab_system: "Sistema", tab_settings: "Ajustes",
     db_optimized: "Juegos optimizados para BC-250",
     db_count: "{count} juegos",
@@ -369,6 +377,8 @@ const T: Record<Locale, Dict> = {
     update_done_note: "BC250 Toolkit {v} está instalado. Cierra y vuelve a abrir el menú de acceso rápido para cargarlo.",
   },
   it: {
+    toast_launch_new: "Nuova opzione di lancio per {name}: non applicata. Leggila nella scheda Giochi, poi premi Applica.",
+    launch_warning: "Le opzioni di lancio possono eseguire comandi sul tuo dispositivo. Leggile prima di applicarle.",
     tab_games: "Giochi", tab_cu: "CU/UMA", tab_system: "Sistema", tab_settings: "Impostazioni",
     db_optimized: "Giochi ottimizzati per BC-250",
     db_count: "{count} giochi",
@@ -438,6 +448,8 @@ const T: Record<Locale, Dict> = {
     update_done_note: "BC250 Toolkit {v} è installato. Chiudi e riapri il menu di accesso rapido per caricarlo.",
   },
   pt: {
+    toast_launch_new: "Nova opção de lançamento para {name}: não aplicada. Leia-a no separador Jogos e prima Aplicar.",
+    launch_warning: "As opções de lançamento podem executar comandos no seu equipamento. Leia-as antes de aplicar.",
     tab_games: "Jogos", tab_cu: "CU/UMA", tab_system: "Sistema", tab_settings: "Configurações",
     db_optimized: "Jogos otimizados para BC-250",
     db_count: "{count} jogos",
@@ -507,6 +519,8 @@ const T: Record<Locale, Dict> = {
     update_done_note: "O BC250 Toolkit {v} está instalado. Fecha e volta a abrir o menu de acesso rápido para o carregar.",
   },
   nl: {
+    toast_launch_new: "Nieuwe startoptie voor {name}: niet toegepast. Lees ze op het tabblad Games en druk op Toepassen.",
+    launch_warning: "Startopties kunnen opdrachten op je apparaat uitvoeren. Lees ze voordat je ze toepast.",
     tab_games: "Spellen", tab_cu: "CU/UMA", tab_system: "Systeem", tab_settings: "Instellingen",
     db_optimized: "Geoptimaliseerde spellen voor BC-250",
     db_count: "{count} spellen",
@@ -576,6 +590,8 @@ const T: Record<Locale, Dict> = {
     update_done_note: "BC250 Toolkit {v} is geïnstalleerd. Sluit het snelmenu en open het opnieuw om het te laden.",
   },
   pl: {
+    toast_launch_new: "Nowa opcja uruchomienia dla {name}: nie zastosowano. Przeczytaj ją w zakładce Gry i naciśnij Zastosuj.",
+    launch_warning: "Opcje uruchomienia mogą wykonywać polecenia na urządzeniu. Przeczytaj je przed zastosowaniem.",
     tab_games: "Gry", tab_cu: "CU/UMA", tab_system: "System", tab_settings: "Ustawienia",
     db_optimized: "Zoptymalizowane gry dla BC-250",
     db_count: "{count} gier",
@@ -645,6 +661,8 @@ const T: Record<Locale, Dict> = {
     update_done_note: "BC250 Toolkit {v} jest zainstalowany. Zamknij i otwórz ponownie menu szybkiego dostępu, aby go wczytać.",
   },
   ru: {
+    toast_launch_new: "Новый параметр запуска для {name}: не применён. Прочитайте его на вкладке «Игры» и нажмите «Применить».",
+    launch_warning: "Параметры запуска могут выполнять команды на вашем устройстве. Прочитайте их перед применением.",
     tab_games: "Игры", tab_cu: "CU/UMA", tab_system: "Система", tab_settings: "Настройки",
     db_optimized: "Оптимизированные игры для BC-250",
     db_count: "{count} игр",

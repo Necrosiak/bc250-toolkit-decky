@@ -107,6 +107,8 @@ interface ApplyResult {
   launch_error?: string;
   radv_error?: string;
   error?: string;
+  /** Automatic apply only: a launch option nobody has read yet, left out. */
+  launch_new?: string;
 }
 
 interface GamesDB {
@@ -181,9 +183,9 @@ type TabId = "games" | "cu" | "tuning" | "system" | "settings";
 
 // Orchestrateur backend : applique compat_tool + launch_options + radv/drirc
 // d'un coup. variantIndex = null → config stable (clés top-level) ; sinon configs[i].
-async function applyGameConfig(appId: number, variantIndex: number | null): Promise<ApplyResult> {
+async function applyGameConfig(appId: number, variantIndex: number | null, auto = false): Promise<ApplyResult> {
   try {
-    return await call<[number, number | null], ApplyResult>("apply_game_config", appId, variantIndex);
+    return await call<[number, number | null, boolean], ApplyResult>("apply_game_config", appId, variantIndex, auto);
   } catch (e) {
     return { ok: false, error: String(e) };
   }
@@ -348,7 +350,7 @@ function GamesTab({ gamesDb, savedVariants }: { gamesDb: GamesDB; savedVariants:
                         <div style={{ fontSize: 11, color: MUTED, lineHeight: 1.45 }}>
                           <div><span style={{ color: "#67a3ff" }}>{t("label_proton")}:</span> {dispProton}{selected?.game.proton_branch ? ` — ${selected.game.proton_branch}` : ""}</div>
                           {selected?.game.proton_note && <div style={{ color: "#ff9800" }}>{selected.game.proton_note}</div>}
-                          {dispLaunch && <div style={{ wordBreak: "break-all" }}><span style={{ color: "#67a3ff" }}>{t("label_launch")}:</span> {dispLaunch}</div>}
+                          {dispLaunch && <div style={{ wordBreak: "break-all" }}><span style={{ color: "#67a3ff" }}>{t("label_launch")}:</span> {dispLaunch}<div style={{ wordBreak: "normal", fontStyle: "italic" }}>{t("launch_warning")}</div></div>}
                           {dispRadv && <div><span style={{ color: "#67a3ff" }}>{t("label_radv")}:</span> {Object.entries(dispRadv.options).map(([k, v]) => `${k}=${v}`).join(", ")}</div>}
                           {dispRequires?.uma_min_mb && (
                             <div style={{ color: "#ff9800", borderLeft: "3px solid #ff9800", paddingLeft: 6, marginTop: 2 }}>
@@ -1876,7 +1878,7 @@ function Content() {
           const idx = cfgs && cfgs.length > 0
             ? (savedVariants[String(g.appid)] ?? 0)
             : null;
-          return applyGameConfig(g.appid, idx);
+          return applyGameConfig(g.appid, idx, true);
         })
       ).then((rs) => {
         const n = rs.filter((r) => r.ok).length;
@@ -1996,10 +1998,10 @@ export default definePlugin(() => {
             .catch((): Record<string, number> => ({}));
           const hasConfigs = Array.isArray(g.configs) && g.configs.length > 0;
           const idx = hasConfigs ? (variants[String(e.unAppID)] ?? 0) : null;
-          const r = await applyGameConfig(e.unAppID, idx);
+          const r = await applyGameConfig(e.unAppID, idx, true);
           notify({
             title: "BC250 Toolkit",
-            body: r.ok ? t("toast_applied", { name: g.name }) : t("toast_error", { detail: r.error ?? "?" }),
+            body: r.launch_new ? t("toast_launch_new", { name: g.name }) : r.ok ? t("toast_applied", { name: g.name }) : t("toast_error", { detail: r.error ?? "?" }),
             duration: 3000,
             clickKey: `autoapply:${e.unAppID}`,
             onClick: () => {

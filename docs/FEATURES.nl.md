@@ -7,7 +7,7 @@
 - Toont aanbevolen instellingen voor de BC-250 (Proton-versie, startopties, opmerkingen, hardwarevereisten)
 - **Configuratievarianten** — wanneer een spel meerdere geoptimaliseerde profielen biedt (bijv. *Stable* vs *Performance*), kies je er één via een selector; je keuze wordt onthouden
 - **Toepassen-knop** — schrijft in één actie de startopties, selecteert de Proton/GE-Proton-build en past eventuele GPU-overrides per spel toe (RADV-opties in `~/.drirc`)
-- **Auto-apply** (opt-in) — past de volledige configuratie automatisch toe bij het starten van een bekend spel; bij inschakelen worden ook alle geïnstalleerde spellen uit de database voorgeconfigureerd
+- **Auto-apply** (opt-in) — past de volledige configuratie automatisch toe bij het starten van een bekend spel; bij inschakelen worden ook alle geïnstalleerde spellen uit de database voorgeconfigureerd. Startopties kunnen opdrachten uitvoeren: alleen de meegeleverde of al door u toegepaste worden gebruikt, een nieuwe moet u eerst lezen
 
 ## Tabblad CU/UMA (Compute Units & VRAM)
 - Live uitlezing van het aantal actieve CU's via GPU SPI-registers

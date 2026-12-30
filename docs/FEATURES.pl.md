@@ -7,7 +7,7 @@
 - Wyświetla zalecane ustawienia dla BC-250 (wersja Proton, opcje uruchamiania, uwagi, wymagania sprzętowe)
 - **Warianty konfiguracji** — gdy gra ma kilka zoptymalizowanych profili (np. *Stable* vs *Performance*), wybierasz jeden z selektora; wybór jest zapamiętywany
 - **Przycisk Zastosuj** — w jednej akcji zapisuje opcje uruchamiania, wybiera build Proton/GE-Proton i stosuje nadpisania GPU dla danej gry (opcje RADV w `~/.drirc`)
-- **Auto-apply** (opt-in) — automatycznie stosuje pełną konfigurację przy uruchamianiu znanej gry; włączenie go wstępnie konfiguruje też wszystkie zainstalowane gry z bazy danych
+- **Auto-apply** (opt-in) — automatycznie stosuje pełną konfigurację przy uruchamianiu znanej gry; włączenie go wstępnie konfiguruje też wszystkie zainstalowane gry z bazy danych. Opcje uruchomienia mogą wykonywać polecenia: używane są tylko te dołączone do wtyczki lub już zastosowane, a nową trzeba najpierw przeczytać
 
 ## Zakładka CU/UMA (Compute Units i VRAM)
 - Odczyt na żywo liczby aktywnych CU przez rejestry SPI GPU

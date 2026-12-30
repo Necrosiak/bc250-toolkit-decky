@@ -10,23 +10,27 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Test the automatic update
         run: python3 -m unittest discover -s tests -v
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: '18'
+          node-version: '22.21.1'
 
       - name: Install pnpm
-        run: npm install -g pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: "9.4.0"
 
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
       - name: Build plugin
         run: pnpm run build
@@ -47,11 +51,21 @@ jobs:
           test -f out/BC250-Toolkit/LICENSE
           cd out
           zip -r ../BC250-Toolkit.zip BC250-Toolkit/
+          cd ..
+          # The plugin refuses an update without this checksum.
+          sha256sum BC250-Toolkit.zip > BC250-Toolkit.zip.sha256
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: BC250-Toolkit.zip
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
-          files: BC250-Toolkit.zip
+          files: |
+            BC250-Toolkit.zip
+            BC250-Toolkit.zip.sha256
           # v0.8.0-rc.1 : essai sur une vraie machine, jamais proposé aux utilisateurs
           prerelease: ${{ contains(github.ref_name, '-') }}
           generate_release_notes: true

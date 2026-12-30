@@ -15,6 +15,7 @@ import os
 import shutil
 import ssl
 import tempfile
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -91,18 +92,18 @@ def _fetch_latest_blocking() -> dict:
         RELEASES_API,
         headers={"User-Agent": _USER_AGENT, "Accept": "application/vnd.github+json"},
     )
-    with urllib.request.urlopen(req, timeout=15, context=_ssl_context()) as resp:
+    with _urlopen(req, timeout=15) as resp:
         rel = json.loads(resp.read().decode("utf-8"))
 
     tag = rel.get("tag_name") or rel.get("name") or ""
     download_url = ""
     for asset in rel.get("assets", []):
-        name = (asset.get("name") or "").lower()
-        if name.endswith(".zip"):
+        name = asset.get("name") or ""
+        if name == _ASSET:
             download_url = asset.get("browser_download_url", "")
             break
     if not download_url:
-        download_url = rel.get("zipball_url", "")
+        raise ValueError(f"release has no built {_ASSET} asset")
     return {"tag": tag, "url": download_url, "notes": rel.get("body", "") or ""}
 
 
@@ -179,16 +180,111 @@ def _survey(root: Path, plugin_dir: Path):
     return hard, soft
 
 
+_ASSET = "BC250-Toolkit.zip"
+
+
+# Far above a real release (about 1 MB): the backend runs as root, so a wrong or
+# endless archive must not fill the disk or the memory.
+MAX_DOWNLOAD = 64 << 20
+MAX_UNPACKED = 256 << 20
+MAX_FILES = 2000
+
+
+def _github_host(url: str) -> bool:
+    from urllib.parse import urlsplit
+    parsed = urlsplit(url)
+    host = (parsed.hostname or "").lower()
+    return parsed.scheme == "https" and (
+        host in ("github.com", "api.github.com") or host.endswith(".githubusercontent.com"))
+
+
+class _GitHubOnly(urllib.request.HTTPRedirectHandler):
+    """Release files are served through a redirect: it must stay on GitHub."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not _github_host(newurl):
+            raise ValueError("update redirected outside GitHub")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _urlopen(req, timeout):
+    return urllib.request.build_opener(
+        urllib.request.HTTPSHandler(context=_ssl_context()), _GitHubOnly).open(req, timeout=timeout)
+
+
+def _download(resp, dest: Path) -> None:
+    size = 0
+    with open(dest, "wb") as f:
+        while chunk := resp.read(1 << 20):
+            size += len(chunk)
+            if size > MAX_DOWNLOAD:
+                raise ValueError("update archive is too large")
+            f.write(chunk)
+
+
+def _require_release_asset(url: str) -> None:
+    """Only an asset of an official release of this repository."""
+    from urllib.parse import urlsplit
+    parsed = urlsplit(url or "")
+    if (parsed.scheme != "https" or parsed.netloc != "github.com"
+            or not parsed.path.startswith(f"/{GITHUB_REPO}/releases/download/")
+            or not parsed.path.endswith("/" + _ASSET) or parsed.query or parsed.fragment):
+        raise ValueError(f"update must be an official {_ASSET} release asset")
+
+
+def _verify_checksum(url: str, zip_path: Path) -> None:
+    """Compare the archive with the `.sha256` published next to it by the
+    release workflow. Missing, malformed or different = refused, before
+    any installed file is touched."""
+    import hashlib
+    _require_release_asset(url)
+    req = urllib.request.Request(url + ".sha256", headers={"User-Agent": _USER_AGENT})
+    try:
+        with _urlopen(req, timeout=15) as resp:
+            expected = (resp.read(512).decode("ascii", "replace").split() or [""])[0].lower()
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            raise ValueError("release checksum is missing; update refused") from e
+        raise
+    if len(expected) != 64 or any(c not in "0123456789abcdef" for c in expected):
+        raise ValueError("release checksum is malformed")
+    h = hashlib.sha256()
+    with open(zip_path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    if h.hexdigest() != expected:
+        raise ValueError("downloaded update does not match its published checksum")
+    logger.info("[updater] checksum verified")
+
+
+def _check_members(z: "zipfile.ZipFile") -> None:
+    """Refuse oversized archives, absolute paths, '..' and symbolic links in the archive."""
+    import stat
+    infos = z.infolist()
+    if len(infos) > MAX_FILES or sum(i.file_size for i in infos) > MAX_UNPACKED:
+        raise ValueError("update archive is too large once unpacked")
+    for info in infos:
+        name = info.filename.replace("\\", "/")
+        parts = [p for p in name.split("/") if p]
+        if name.startswith("/") or ".." in parts or (parts and ":" in parts[0]):
+            raise ValueError(f"unsafe path in update archive: {info.filename!r}")
+        if stat.S_ISLNK(info.external_attr >> 16):
+            raise ValueError(f"symbolic link in update archive: {info.filename!r}")
+
+
 def _apply_blocking(url: str) -> None:
+    _require_release_asset(url)
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         zip_path = tmp / "update.zip"
         req = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
-        with urllib.request.urlopen(req, timeout=120, context=_ssl_context()) as resp, open(zip_path, "wb") as f:
-            shutil.copyfileobj(resp, f)
+        with _urlopen(req, timeout=120) as resp:
+            _download(resp, zip_path)
+        _verify_checksum(url, zip_path)
 
         extract_dir = tmp / "x"
         with zipfile.ZipFile(zip_path) as z:
+            _check_members(z)
             z.extractall(extract_dir)
 
         root = _content_root(extract_dir)
